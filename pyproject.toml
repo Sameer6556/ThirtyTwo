@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "thirtytwo"
+version = "1.0.0"
+description = "Finds caries, deep caries, periapical lesions and impacted teeth on panoramic dental X-rays"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [{ name = "Sameer Singh" }]
+keywords = ["dental", "x-ray", "object-detection", "yolo", "dentex", "self-training"]
+dynamic = ["dependencies", "optional-dependencies"]
+
+[project.urls]
+Repository = "https://github.com/Sameer6556/ThirtyTwo"
+Weights = "https://github.com/Sameer6556/ThirtyTwo/releases/tag/assets-v15"
+
+[tool.setuptools.packages.find]
+include = ["thirtytwo*"]
+
+[tool.setuptools.package-data]
+thirtytwo = ["settings/*.json", "static/**/*"]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
+[tool.setuptools.dynamic.optional-dependencies]
+training = { file = ["requirements-training.txt"] }
+dev = { file = ["requirements-dev.txt"] }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["training: a complete miniature training run, a few minutes on a CPU"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+src = [".", "tools", "tests"]
+extend-exclude = ["notebooks"]  # the original run, kept as it was
+
+[tool.ruff.lint]
+select = ["E9", "F", "I"]
