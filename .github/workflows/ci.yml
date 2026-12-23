@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  YOLO_OFFLINE: "1"
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt -r requirements-training.txt -r requirements-dev.txt
+      - run: ruff check .
+      - name: Weights of the release
+        if: runner.os == 'Linux'
+        uses: actions/cache@v4
+        with:
+          path: assets
+          key: assets-v15
+      - name: Download the weights if they are not cached
+        if: runner.os == 'Linux'
+        run: python -m thirtytwo.assets
+      - run: pytest -m "not training" --durations=10
+      - name: A miniature training run
+        run: pytest -m training
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t thirtytwo .
+      - name: Start the app and analyse a sample X-ray
+        run: |
+          docker run -d --name app -p 7860:7860 thirtytwo
+          for i in $(seq 90); do
+            curl -sf http://127.0.0.1:7860/api/health | grep -q '"status":"ok"' && break
+            sleep 5
+          done
+          curl -sf -F image=@thirtytwo/static/samples/val_14.png -F mode=full http://127.0.0.1:7860/api/predict > result.json
+          python3 -c "import json; r = json.load(open('result.json')); print(len(r['teeth']), 'teeth,', len(r['findings']), 'findings in', r['time_s'], 's'); assert len(r['teeth']) >= 25 and r['findings']"
+      - if: always()
+        run: docker logs app
