@@ -17,6 +17,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import torch
 
 import references as R
 from common import ROOT, C, keys, records
@@ -222,11 +223,11 @@ def write_report(res, path):
             a, b = res['thresholds_detail']['full'][d['key']], res['thresholds_detail']['quick'][d['key']]
             L.append(f"| {d['name']} | {a['thr']:.4f} | {a['f1']:.3f} | {b['thr']:.4f} | {b['f1']:.3f} |")
     t = res['time_s_test']
-    L += ['', '## Time per X-ray on this machine (4 CPU cores)', '',
+    L += ['', f'## Time per X-ray on this machine ({torch.get_num_threads()} CPU threads)', '',
           f"Full {t['full_mean']} s on average (slowest {t['full_max']} s), Quick {t['quick_mean']} s "
           f"(slowest {t['quick_max']} s), models already loaded.", '']
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text('\n'.join(L) + '\n')
+    path.write_text('\n'.join(L) + '\n', encoding='utf-8', newline='\n')
 
 
 def main():
@@ -271,7 +272,7 @@ def main():
         doc = dict(description='Display thresholds: for each disease, the score with the best F1 at IoU 0.5 '
                                '(core.metrics.f1_threshold) on the 70 protocol-A validation X-rays (keys/A_val.txt), '
                                'for each mode. Never tuned on the official 50.', **thr)
-        (C.SETTINGS / 'thresholds.json').write_text(json.dumps(doc, indent=1) + '\n')
+        (C.SETTINGS / 'thresholds.json').write_text(json.dumps(doc, indent=1) + '\n', newline='\n')
     (CACHE / 'results.json').write_text(json.dumps(res, indent=1, default=float))
     write_report(res, ROOT / 'docs' / 'accuracy-check.md')
     print(json.dumps({k: res[k] for k in ('full', 'quick', 'report', 'replay_of_saved_outputs', 'pass')}, indent=1,

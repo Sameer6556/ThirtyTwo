@@ -32,7 +32,7 @@ if __name__ == '__main__':
         table=table(adapter, counts))
     p = C.SETTINGS / 'adapter.json'
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(doc, indent=1) + '\n')
+    p.write_text(json.dumps(doc, indent=1) + '\n', newline='\n')
     print(f'wrote {p}: {len(adapter)} entries')
     for r in doc['table']:
         print(f"  {r['name']:18s} {r['jaw']:5s} pairs {r['pairs']:4d}  " + ' '.join(f'{v:+.4f}' for v in r['offsets']))

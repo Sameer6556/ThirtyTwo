@@ -215,7 +215,8 @@ Measured over the 50 official X-rays on a 4-core CPU with the models loaded: **Q
 1.5 s), **full 10.5 s** (slowest 13.4 s). Loading the ten models takes 4 to 40 seconds at start. Because the full
 system takes more than about 10 seconds, the page starts in Quick mode and shows the expected wait for Full. The
 expected times start from these measurements and then follow the server's own recent runs (a mode's first, cold run
-is left out); the tool and the How it works page show the same numbers.
+is left out); the tool and the How it works page show the same numbers. `docs/accuracy-check.md` now comes from a
+later run on a laptop that was busy with other work (12.5 s and 1.7 s).
 
 ---
 
@@ -281,7 +282,7 @@ fall below 3:1.
 
 ## 7. Testing
 
-- **pytest, 46 tests, all passing.** Parity with the notebook's code: the JPEG export byte for byte against
+- **pytest, 50 tests, all passing.** Parity with the notebook's code: the JPEG export byte for byte against
   `resize_long` at 1280 and 1536 px; decoding against `read_gray`; the crops against `build_crops`; the classifier
   against `twinarch.predict.predict` on saved PNG crops (bit-identical); two YOLOs against ultralytics' own validator
   (identical); the tooth detector against `predict` on the JPEG file (identical); the fusion code on the saved
@@ -290,7 +291,8 @@ fall below 3:1.
   run. API: health and pages, both modes, JPEG, PNG and DICOM uploads, the 20 MB cap (413), wrong file types (415),
   bad mode or broken image (422), the in-memory guard, the panoramic warning, and one prediction at a time with a
   bounded queue. Training: unit tests of the data, crop, fusion and metric code, every classifier variant, and a
-  complete miniature study. Tests that need DENTEX or the saved Kaggle outputs are skipped when those are missing.
+  complete miniature study. Hugging Face: the uploaded files, and the free Space's app with the real models. Tests
+  that need DENTEX or the saved Kaggle outputs are skipped when those are missing.
 - **Browser check** (`tools/screenshots.js`, Playwright): all four pages at 375 x 812 and 1440 x 900; a sample
   analysed in Quick mode and then in Full mode; zoom and "show all teeth"; keyboard focus on a findings row. It fails
   on console errors, requests to other hosts, failed requests, sideways scrolling or elements sticking out of the
@@ -309,11 +311,12 @@ fall below 3:1.
   the PyTorch index.
 - `make run` creates a virtual environment, installs everything and starts the app on port 7860; `make test` and
   `make check` run the tests and the accuracy check.
-- The `Dockerfile` (Python 3.13, CPU torch, user 1000, port 7860) also works on Hugging Face Spaces;
-  [deployment.md](deployment.md) gives the steps. Weights are never in git: the app downloads `cusp_assets.zip` from the GitHub
-  release at first start, or from a Hugging Face model repo if `THIRTYTWO_ASSETS_HF_REPO` is set.
-- Not verified in the development sandbox: building the Docker image (Docker Hub refused anonymous pulls with 429,
-  and the PyTorch download site was blocked by the sandbox's network policy).
+- The `Dockerfile` uses Python 3.13, CPU torch, user 1000 and port 7860. CI builds the image, starts it and analyses a
+  sample X-ray in Full mode.
+- `tools/deploy_space.py` puts the app on a Hugging Face Space: a free one, where Full mode borrows a GPU, or a Docker
+  Space on a paid plan. [deployment.md](deployment.md) gives the steps.
+- Weights are never in git: the app downloads `cusp_assets.zip` from the GitHub release at first start, or from a
+  Hugging Face model repo if `THIRTYTWO_ASSETS_HF_REPO` is set.
 
 ---
 
@@ -338,8 +341,7 @@ fall below 3:1.
   effect on the final AP is below 0.01.
 - The display thresholds were chosen on 70 X-rays and are therefore approximate.
 - DICOM support is a convenience: the models only ever saw DENTEX PNG X-rays.
-- Speed depends on the machine: about 10 s per X-ray for the full system on a 4-core CPU, roughly twice that on the
-  free 2-core Hugging Face hardware.
+- Speed depends on the machine: about 10 s per X-ray for the full system on a 4-core CPU, and more on a smaller one.
 
 ## 11. Possible future work
 
@@ -361,6 +363,7 @@ fall below 3:1.
 | `tools/get_dentex.py` | Downloads DENTEX the way the notebook does |
 | `tools/check_colours.py` | The colour-blindness and contrast check of the class colours |
 | `tools/screenshots.js` | The browser check |
+| `tools/deploy_space.py`, `tools/space/` | The upload to Hugging Face and the files only a free Space needs |
 | `tests/` | pytest suite (section 7) |
 | `docs/accuracy-check.md` | The full accuracy report, including per-member differences |
 | `docs/training.md`, `docs/deployment.md` | How to train and how to host it |
@@ -400,5 +403,5 @@ their folder could be fooled by a folder with a similar name. Neither affects th
 | Models in the full system | 10 (1 tooth detector, 2 classifiers, 7 YOLOs) |
 | Time per X-ray, 4-core CPU | Quick 1.2 s, full 10.5 s |
 | Upload limit | 20 MB; JPEG, PNG, DICOM |
-| Tests | 46 pytest tests passing; browser check clean at 375 and 1440 px |
+| Tests | 50 pytest tests passing; browser check clean at 375 and 1440 px |
 | Weights download | 433 MB, SHA-256 checked, about 23 s |
