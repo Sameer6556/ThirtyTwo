@@ -404,7 +404,8 @@ JavaScript: decoding, the resize and JPEG export, the letterboxes, non-maximum s
 | Image steps against OpenCV on X-rays and awkward sizes | identical pixels |
 | Converted models against the originals | scores within 0.00001, boxes within 0.0005 pixels |
 | All 50 official X-rays against the app's Quick mode | the same 1,889 findings and tooth numbers; boxes within 0.1 pixels, scores within 0.00001; 48.15 AP and 69.57 AP50 for both |
-| Time per X-ray on a laptop (Core i7-13700H, on battery) | about 3 s with several threads, about 10 s with one |
+| Time per X-ray on a laptop (Core i7-13700H, on battery) | 3 to 7 s with several threads, 10 to 25 s with one |
+| Browsers | Edge, Firefox and WebKit (the engine of Safari) give identical results on a sample |
 | Download with the first X-ray | about 65 MB |
 
 What made the conversion exact: the weights are stored as 16-bit numbers in the `.pt` files. The usual export merges

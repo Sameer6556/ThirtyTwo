@@ -30,8 +30,8 @@ weights as the `.pt` files. On the 50 official X-rays the website therefore has 
 all 1,889 of them, with the same tooth numbers, boxes within 0.1 pixels and scores within 0.00001, so the same 48.15 AP.
 `tests/test_browser.py` checks this on the two samples.
 
-* The first X-ray downloads about 65 MB. After that an analysis takes about 3 s on a laptop, or about 10 s in browsers
-  that allow only one thread.
+* The first X-ray downloads about 65 MB. After that an analysis takes 3 to 7 s on a laptop, or 10 to 25 s in browsers
+  that allow only one thread. It was tested in Edge, Firefox and WebKit, the engine of Safari.
 * The two samples show their saved results from `browser/samples/` until the visitor asks for a live run.
 * It reads JPEG and PNG. DICOM files and Full mode need the app.
 * `tools/export_onnx.py` makes the `.onnx` files. After a change to the models, upload them to the release, put their
