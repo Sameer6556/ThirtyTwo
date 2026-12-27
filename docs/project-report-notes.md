@@ -364,6 +364,7 @@ fall below 3:1.
 | `tools/check_colours.py` | The colour-blindness and contrast check of the class colours |
 | `tools/screenshots.js` | The browser check |
 | `tools/deploy_space.py`, `tools/space/` | The upload to Hugging Face and the files only a free Space needs |
+| `browser/`, `tools/build_site.py`, `tools/export_onnx.py` | Quick mode as a website without a server (section 14) |
 | `tests/` | pytest suite (section 7) |
 | `docs/accuracy-check.md` | The full accuracy report, including per-member differences |
 | `docs/training.md`, `docs/deployment.md` | How to train and how to host it |
@@ -392,6 +393,28 @@ Two mistakes of the notebook were found and fixed on the way. It told the DENTEX
 path, so a parent folder with "test" or "valid" in its name mixed them up. And its check for zip files that write outside
 their folder could be fooled by a folder with a similar name. Neither affects the reported results.
 
+## 14. Quick mode in the browser (27 December 2026)
+
+https://sameer6556.github.io/ThirtyTwo/ runs Quick mode on the visitor's own device, without a server and without cost.
+The two models were converted to ONNX and run in onnxruntime-web (WebAssembly). Everything around them was rewritten in
+JavaScript: decoding, the resize and JPEG export, the letterboxes, non-maximum suppression and the tooth numbers.
+
+| Check | Result |
+|---|---|
+| Image steps against OpenCV on X-rays and awkward sizes | identical pixels |
+| Converted models against the originals | scores within 0.00001, boxes within 0.0005 pixels |
+| All 50 official X-rays against the app's Quick mode | the same 1,889 findings and tooth numbers; boxes within 0.1 pixels, scores within 0.00001; 48.15 AP and 69.57 AP50 for both |
+| Time per X-ray on a laptop (Core i7-13700H, on battery) | 3 to 7 s with several threads, 10 to 25 s with one |
+| Browsers | Edge, Firefox and WebKit (the engine of Safari) give identical results on a sample |
+| Download with the first X-ray | about 65 MB |
+
+What made the conversion exact: the weights are stored as 16-bit numbers in the `.pt` files. The usual export merges
+layers first and then rounds the merged weights, which moved scores by up to 0.01. Keeping the layers separate keeps
+every weight as it is, at the same file size.
+
+Running on the graphics chip (WebGPU) was tried and dropped. Once warm it needs under a second per X-ray, but the first
+one took 8 to 28 s, because the browser compiles 53 programs for the chip first.
+
 ## Key numbers at a glance
 
 | Quantity | Value |
@@ -403,5 +426,5 @@ their folder could be fooled by a folder with a similar name. Neither affects th
 | Models in the full system | 10 (1 tooth detector, 2 classifiers, 7 YOLOs) |
 | Time per X-ray, 4-core CPU | Quick 1.2 s, full 10.5 s |
 | Upload limit | 20 MB; JPEG, PNG, DICOM |
-| Tests | 50 pytest tests passing; browser check clean at 375 and 1440 px |
+| Tests | 53 pytest tests passing; browser check clean at 375 and 1440 px |
 | Weights download | 433 MB, SHA-256 checked, about 23 s |

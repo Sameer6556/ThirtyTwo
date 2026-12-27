@@ -15,6 +15,7 @@ scratch/
 screenshots/
 outputs/
 dentex_work_*/
+/site/
 
 # DENTEX images, wherever they end up
 *.png

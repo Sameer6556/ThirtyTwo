@@ -7,7 +7,10 @@ teeth. Each finding is a box on the image with its tooth number. It is named aft
 
 This repository has the web app, the trained weights and all the code that trained them.
 
-![The app with a sample X-ray](docs/images/app.png)
+**[Try it in your browser](https://sameer6556.github.io/ThirtyTwo/)**. The page runs Quick mode on your own device, so
+an X-ray never leaves it.
+
+[![The app with a sample X-ray](docs/images/app.png)](https://sameer6556.github.io/ThirtyTwo/)
 
 **This is a research prototype, not a medical device. Don't use it to diagnose or treat anyone.** The dataset is
 licensed for non-commercial use only, and so are the weights.
@@ -85,7 +88,8 @@ for f in result['findings']:
     print(f['name'], f['tooth'], f['score'], f['box'])
 ```
 
-The web API, all settings and hosting on Hugging Face are described in [docs/deployment.md](docs/deployment.md).
+The web API, all settings, the website and hosting on Hugging Face are described in
+[docs/deployment.md](docs/deployment.md).
 
 ## Train it yourself
 
@@ -116,7 +120,8 @@ The app downloads `cusp_assets.zip`, which holds everything. The
 | `disease_yolo26m_1280_selftrained_r2.pt` | YOLO26m, round 2 | 1280 | 46.7 | 66.7 |
 | `disease_yolo26m_1536_selftrained_r3.pt` | YOLO26m, round 3 | 1536 | 48.0 | 67.0 |
 
-The YOLO files work with ultralytics directly, for example `YOLO('disease_yolo11m_1280_selftrained_r1.pt')`.
+The YOLO files work with ultralytics directly, for example `YOLO('disease_yolo11m_1280_selftrained_r1.pt')`. The two
+`quick_*.onnx` files are the tooth detector and the round 1 model for the website, with the same weights.
 
 ## What is where
 
@@ -125,8 +130,9 @@ thirtytwo/            the app: pipeline, server, web pages, settings
   core/               DENTEX parsing, tooth crops, box fusion, metrics
   twinarch/           the tooth classifier: network, dataset, training, prediction
   training/           the study: detectors, self-training, both protocols, result tables
-tools/                DENTEX download, accuracy check, Hugging Face upload
-tests/                unit tests, a miniature training run, app tests with the real weights
+browser/              Quick mode in JavaScript, for the website
+tools/                DENTEX download, accuracy check, website, Hugging Face upload
+tests/                unit tests, a miniature training run, app and website tests with the real weights
 notebooks/            the Kaggle notebook the reported runs were made with
 docs/                 training, deployment, accuracy check, project notes
 ```
@@ -138,7 +144,7 @@ pip install -r requirements-training.txt -r requirements-dev.txt
 pytest
 ```
 
-Tests that need the weights or DENTEX are skipped when those are missing. `python -m thirtytwo.assets` downloads the
+Tests that need the weights, DENTEX or Node.js are skipped when those are missing. `python -m thirtytwo.assets` downloads the
 weights and `python tools/get_dentex.py` the dataset.
 
 ## License and credit
