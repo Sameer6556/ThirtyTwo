@@ -39,7 +39,9 @@ MODELS = {'tooth': 'quick_tooth_detector.onnx', 'disease': 'quick_disease_detect
 POLICY = ("default-src 'self'; img-src 'self' blob: data:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; "
           "connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'")
 VIEWPORT = '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-EVERY_PAGE = [(VIEWPORT, f'{VIEWPORT}<meta http-equiv="Content-Security-Policy" content="{POLICY}">\n')]
+CODE = '<a href="https://github.com/Sameer6556/ThirtyTwo" rel="noreferrer">Code</a>'
+EVERY_PAGE = [(VIEWPORT, f'{VIEWPORT}<meta http-equiv="Content-Security-Policy" content="{POLICY}">\n'),
+              ('</a></nav>\n', f'</a>{CODE}</nav>\n')]
 SUMMARY = '<p class="summary" id="summary" aria-live="polite"></p>\n'
 SOURCE = ('        <p class="hint"><span id="source-text"></span> '
           '<button type="button" class="link" id="run-now" hidden>Run it live</button></p>\n')
