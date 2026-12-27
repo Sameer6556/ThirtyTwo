@@ -34,7 +34,7 @@ function visible() {
 // ------------------------------------------------------------------ upload
 async function health() {
   try {
-    const h = await (await fetch('/api/health')).json();
+    const h = await (await fetch('api/health')).json();
     if (h.expected_s) S.expected = h.expected_s;
     if (!S.file && (h.default_mode === 'full' || h.default_mode === 'quick')) S.mode = h.default_mode;
   } catch (e) { /* the page still works; predict will report the problem */ }
@@ -57,7 +57,7 @@ window.send = async (image, name, mode) => {
   const body = new FormData();
   body.append('image', image, name);
   body.append('mode', mode);
-  const res = await fetch('/api/predict', { method: 'POST', body });
+  const res = await fetch('api/predict', { method: 'POST', body });
   const r = await res.json();
   if (!res.ok) throw new Error(r.error || `The server answered ${res.status}.`);
   return r;

@@ -152,6 +152,7 @@ fieldset.block > legend + * { clear: both; }
 .downloads { display: grid; gap: 8px; }
 .downloads .outline { justify-content: center; }
 .panel > .link { margin-top: 16px; font-size: var(--s); }
+.panel > .hint { margin-bottom: 14px; }
 
 /* ---------------------------------------------------------------- the text pages */
 .page-head { max-width: 760px; margin: 56px 0 8px; }
