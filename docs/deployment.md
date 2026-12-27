@@ -12,6 +12,31 @@ docker run --rm -p 7860:7860 -v thirtytwo-weights:/home/user/assets thirtytwo
 
 The volume keeps the downloaded weights between runs.
 
+## The website on GitHub Pages
+
+https://sameer6556.github.io/ThirtyTwo/ has no server. It is the app's own page with Quick mode rewritten in JavaScript
+(`browser/`), so the two models run on the visitor's device. `tools/build_site.py` puts it together:
+
+```bash
+python tools/build_site.py site
+python -m http.server --directory site
+```
+
+It downloads the runtime (onnxruntime-web) and the two models from the release and checks their SHA-256. The workflow
+`.github/workflows/pages.yml` does the same and publishes the result whenever something it depends on changes on `main`.
+
+The image steps in `browser/image.js` give the same pixels as OpenCV and libjpeg, and the `.onnx` files hold the same
+weights as the `.pt` files. On the 50 official X-rays the website therefore has the findings of the app's Quick mode:
+all 1,889 of them, with the same tooth numbers, boxes within 0.1 pixels and scores within 0.00001, so the same 48.15 AP.
+`tests/test_browser.py` checks this on the two samples.
+
+* The first X-ray downloads about 65 MB. After that an analysis takes about 3 s on a laptop, or about 10 s in browsers
+  that allow only one thread.
+* The two samples show their saved results from `browser/samples/` until the visitor asks for a live run.
+* It reads JPEG and PNG. DICOM files and Full mode need the app.
+* `tools/export_onnx.py` makes the `.onnx` files. After a change to the models, upload them to the release, put their
+  SHA-256 into `tools/build_site.py` and renew the saved results.
+
 ## Hugging Face Spaces
 
 `tools/deploy_space.py` puts the app on a Space. Log in once with a token that has write access, then run it:
