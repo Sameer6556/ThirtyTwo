@@ -1,5 +1,5 @@
-// Runs Quick mode in the background, so that the page stays responsive. A message with a file asks for its findings; one
-// without a file only gets the models ready. Everything comes from this website, and the X-ray is only ever read here.
+// Runs Quick mode in the background, so that the page stays responsive. A message with the pixels of an X-ray asks for its
+// findings; an empty one only gets the models ready. Everything is loaded from this website and nothing is sent anywhere.
 import { panoramicWarning } from './findings.js';
 import { toGray } from './image.js';
 import { analyse } from './quick.js';
@@ -9,12 +9,12 @@ const settings = fetch(new URL('settings.json', import.meta.url)).then((r) => r.
 const tell = (stage, share) => self.postMessage({ stage, share });
 let networks = null;                                 // a promise for both networks
 
-async function download(files) {
+async function download(files) {                      // every file as a Uint8Array, with progress messages
   const total = files.reduce((sum, f) => sum + f.bytes, 0);
   let loaded = 0;
   return Promise.all(files.map(async (f) => {
     const response = await fetch(new URL(f.path, import.meta.url));
-    if (!response.ok) throw new Error('The models could not be downloaded. Try again in a moment.');
+    if (!response.ok) throw new Error(`${response.status} for ${f.path}`);
     const data = new Uint8Array(f.bytes);
     let at = 0;
     for (const reader = response.body.getReader(); ;) {
@@ -25,14 +25,16 @@ async function download(files) {
       loaded += value.length;
       tell('download', loaded / total);
     }
-    if (at !== f.bytes) throw new Error('The download stopped early. Try again in a moment.');
+    if (at !== f.bytes) throw new Error(`${f.path} is not complete`);
     return data;
   }));
 }
 
 async function start() {
   const { runtime, models } = await settings;
-  const [wasm, tooth, disease] = await download([runtime, models.tooth, models.disease]);
+  const [wasm, tooth, disease] = await download([runtime, models.tooth, models.disease]).catch(() => {
+    throw Object.assign(new Error('The models could not be downloaded.'), { reason: 'download' });
+  });
   tell('open');
   try {
     const ort = await import('./runtime/ort.wasm.min.mjs');
@@ -44,8 +46,7 @@ async function start() {
     };
     return { tooth: await open(tooth), disease: await open(disease) };
   } catch (e) {
-    e.engine = true;                                 // the page tries again with a single thread
-    throw e;
+    throw Object.assign(e, { reason: 'engine' });    // the page tries again with a single thread
   }
 }
 
@@ -55,39 +56,20 @@ function load() {
   return networks;
 }
 
-async function decode(file) {
-  const [a, b, c, d] = new Uint8Array(await file.slice(0, 4).arrayBuffer());
-  const jpeg = a === 0xff && b === 0xd8 && c === 0xff;
-  const png = a === 0x89 && b === 0x50 && c === 0x4e && d === 0x47;
-  if (!jpeg && !png) throw new Error('Use a JPEG or PNG file.');
-  let bitmap;
-  try {
-    bitmap = await createImageBitmap(file, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
-  } catch {
-    throw new Error('Could not read the image.');
-  }
-  const { width, height } = bitmap;
-  if (Math.min(width, height) < 32) throw new Error('Could not read the image: the image is too small.');
-  const context = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true });
-  context.drawImage(bitmap, 0, 0);
-  bitmap.close();
-  return toGray(context.getImageData(0, 0, width, height).data, width, height);
-}
-
-async function findings(file) {
-  const picture = await decode(file);
+async function findings({ rgba, width, height }) {
+  const picture = toGray(rgba, width, height);
   const s = await settings;
-  const wrongShape = panoramicWarning(picture.width, picture.height, null, s);
+  const wrongShape = panoramicWarning(width, height, null, s);
   const models = wrongShape ? null : await load();   // the shape alone needs no model
   tell('look');
   return analyse(picture, models, s);
 }
 
-self.onmessage = async ({ data: file }) => {
+self.onmessage = async ({ data: xray }) => {
   try {
-    if (file) self.postMessage({ result: await findings(file) });
+    if (xray) self.postMessage({ result: await findings(xray) });
     else await load();
   } catch (e) {
-    if (file || e.engine) self.postMessage({ error: e.message, engine: !!e.engine });
+    if (xray || e.reason === 'engine') self.postMessage({ error: e.reason || 'analysis' });
   }
 };

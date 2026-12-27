@@ -6,7 +6,7 @@ let threads = window.crossOriginIsolated ? Math.min(6, Math.ceil((navigator.hard
 let usual = threads > 1 ? 5 : 20;                    // seconds an analysis takes; a guess until one has run
 let worker = null;
 let stage = null;                                    // the last one the worker reported
-let waiting = null;                                  // the X-ray the page is waiting for: { file, resolve, reject }
+let waiting = null;                                  // the X-ray the page is waiting for: { xray, resolve, reject }
 let live = false;                                    // run the models even if there is a saved result
 
 const STAGES = {   // what to say, where the bar goes, and how many seconds that takes
@@ -14,6 +14,33 @@ const STAGES = {   // what to say, where the bar goes, and how many seconds that
   open: () => ['Getting the models ready.', 70, 3],
   look: () => ['Looking for findings.', 97, usual],
 };
+
+const PROBLEMS = {
+  download: 'The models could not be downloaded. Try again in a moment.',
+  engine: 'This browser cannot run the models. A current Chrome, Edge, Firefox or Safari can.',
+  analysis: 'Something went wrong while reading this X-ray.',
+};
+
+// the pixels of a JPEG or PNG file
+async function read(file) {
+  const [a, b, c, d] = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+  const jpeg = a === 0xff && b === 0xd8 && c === 0xff;
+  const png = a === 0x89 && b === 0x50 && c === 0x4e && d === 0x47;
+  if (!jpeg && !png) throw new Error('Use a JPEG or PNG file.');
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  } catch {
+    throw new Error('Could not read the image.');
+  }
+  const { width, height } = bitmap;
+  if (Math.min(width, height) < 32) throw new Error('Could not read the image: the image is too small.');
+  const canvas = Object.assign(document.createElement('canvas'), { width, height });
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  context.drawImage(bitmap, 0, 0);
+  bitmap.close();
+  return { rgba: context.getImageData(0, 0, width, height).data, width, height };
+}
 
 function progress() {
   if (!waiting || !stage) return;
@@ -29,21 +56,21 @@ function connect() {
     if (data.stage) {
       stage = data;
       progress();
-    } else if (data.engine && threads > 1) {
+    } else if (data.error === 'engine' && threads > 1) {
       worker.terminate();                            // several threads do not work here
       threads = 1;
       usual = 20;
       connect();
-      worker.postMessage(waiting && waiting.file);
+      worker.postMessage(waiting && waiting.xray);
     } else if (data.result) {
       waiting?.resolve(data.result);
     } else {
-      waiting?.reject(new Error(data.engine ? 'This browser cannot run the models.' : data.error));
+      waiting?.reject(new Error(PROBLEMS[data.error]));
     }
   };
   worker.onerror = (e) => {
     e.preventDefault();
-    waiting?.reject(new Error('This browser cannot run the models. A current Chrome, Edge, Firefox or Safari can.'));
+    waiting?.reject(new Error(PROBLEMS.engine));
   };
 }
 
@@ -60,12 +87,14 @@ window.send = async (file, name) => {
     source('Saved result for this sample.', true);
     return response.json();
   }
-  const answer = new Promise((resolve, reject) => { waiting = { file, resolve, reject }; });
   $('progress-text').textContent = 'Getting ready.';
-  progress();
-  worker.postMessage(file);
+  const xray = await read(file);
   try {
-    const result = await answer;
+    const result = await new Promise((resolve, reject) => {
+      waiting = { xray, resolve, reject };
+      progress();
+      worker.postMessage(xray);
+    });
     usual = Math.max(1, result.time_s);
     source(`Analysed on your device in ${result.time_s.toFixed(1)} s.`, false);
     return result;
