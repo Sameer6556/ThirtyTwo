@@ -9,11 +9,13 @@ export function roundEven(x) {                       // like Python's round() an
   return r - x === 0.5 && r % 2 !== 0 ? r - 1 : r;
 }
 
-// RGBA pixels from a canvas to grey, with OpenCV's integer weights
-export function toGray(rgba, width, height) {
+// RGBA pixels from a canvas to grey, which leaves grey pictures as they are. For a colour PNG this is libpng's sum, which
+// cuts off the fraction. A JPEG stores the brightness itself, and rounding gets closest to that.
+export function toGray(rgba, width, height, png) {
   const data = new Uint8Array(width * height);
+  const half = png ? 0 : 16384;
   for (let i = 0, p = 0; i < data.length; i++, p += 4) {
-    data[i] = (rgba[p] * 9798 + rgba[p + 1] * 19235 + rgba[p + 2] * 3735 + 16384) >> 15;
+    data[i] = (rgba[p] * 9797 + rgba[p + 1] * 19234 + rgba[p + 2] * 3737 + half) >> 15;
   }
   return { data, width, height };
 }

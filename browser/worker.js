@@ -56,8 +56,8 @@ function load() {
   return networks;
 }
 
-async function findings({ rgba, width, height }) {
-  const picture = toGray(rgba, width, height);
+async function findings({ rgba, width, height, png }) {
+  const picture = toGray(rgba, width, height, png);
   const s = await settings;
   const wrongShape = panoramicWarning(width, height, null, s);
   const models = wrongShape ? null : await load();   // the shape alone needs no model

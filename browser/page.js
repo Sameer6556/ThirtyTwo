@@ -39,7 +39,7 @@ async function read(file) {
   const context = canvas.getContext('2d', { willReadFrequently: true });
   context.drawImage(bitmap, 0, 0);
   bitmap.close();
-  return { rgba: context.getImageData(0, 0, width, height).data, width, height };
+  return { rgba: context.getImageData(0, 0, width, height).data, width, height, png };
 }
 
 function progress() {

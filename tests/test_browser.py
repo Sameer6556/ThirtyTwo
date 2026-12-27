@@ -53,6 +53,10 @@ def test_image_steps_match_opencv(tmp_path):
         add('area', even, cv2.resize(even, size, interpolation=cv2.INTER_AREA), size)
     for image, size in ((xray, (1024, 469)), (noise, (1024, 486)), (noise, (1280, 609)), (noise, (560, 266))):
         add('linear', image, cv2.resize(image, size, interpolation=cv2.INTER_LINEAR), size)
+    colour = np.random.default_rng(1).integers(0, 256, (300, 600, 4), np.uint8)
+    colour[..., 3] = 255
+    png = cv2.imencode('.png', cv2.cvtColor(colour, cv2.COLOR_RGBA2BGR))[1].tobytes()
+    add('gray', colour, read_gray(png))
     for image in (xray, noise):
         jpeg = cv2.imencode('.jpg', image, [cv2.IMWRITE_JPEG_QUALITY, 95])[1]
         add('jpeg', image, cv2.imdecode(jpeg, cv2.IMREAD_GRAYSCALE))

@@ -33,7 +33,8 @@ all 1,889 of them, with the same tooth numbers, boxes within 0.1 pixels and scor
 * The first X-ray downloads about 65 MB. After that an analysis takes 3 to 7 s on a laptop, or 10 to 25 s in browsers
   that allow only one thread. It was tested in Edge, Firefox and WebKit, the engine of Safari.
 * The two samples show their saved results from `browser/samples/` until the visitor asks for a live run.
-* It reads JPEG and PNG. DICOM files and Full mode need the app.
+* It reads JPEG and PNG. DICOM files and Full mode need the app. For a JPEG in colour, weak findings can differ a
+  little from the app, because browsers do not hand out the brightness such a file stores.
 * `tools/export_onnx.py` makes the `.onnx` files. After a change to the models, upload them to the release, put their
   SHA-256 into `tools/build_site.py` and renew the saved results.
 
