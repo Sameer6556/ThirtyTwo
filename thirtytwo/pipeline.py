@@ -4,6 +4,7 @@ full : clean tooth detector -> tooth crops -> 2 classifiers, 7 YOLOs -> classifi
        boxes for their tooth -> WBF of the nine (weights 1, IoU 0.6). 48.77 AP on the official 50.
 quick: clean tooth detector (tooth numbers only) + the round-1 self-trained YOLO11m. 48.08 AP.
 """
+import os
 import time
 from pathlib import Path
 
@@ -47,7 +48,8 @@ class ThirtyTwo:
     def __init__(self, device=None, assets=None):
         from .assets import ensure_assets
         root = ensure_assets(assets)
-        self.device = torch.device(device or ('cuda:0' if torch.cuda.is_available() else 'cpu'))
+        device = device or os.environ.get('THIRTYTWO_DEVICE') or ('cuda:0' if torch.cuda.is_available() else 'cpu')
+        self.device = torch.device(device)
         self.adapter = C.load_adapter()
         try:
             self.thresholds = C.load_thresholds()

@@ -128,6 +128,29 @@ async def _read_body(request: Request):
         yield chunk
 
 
+def refusal(data):
+    """(HTTP status, message) if this upload cannot be analysed right now, else None"""
+    if len(data) > MAX_BYTES:
+        return 413, 'The file is larger than 20 MB.'
+    if sniff(data) is None:
+        return 415, 'Use a JPEG, PNG or DICOM file.'
+    if S.model is None:
+        return 503, ('The models are still loading. Try again in a minute.' if not S.error
+                     else 'The models could not be loaded.')
+    return None
+
+
+def answer(data, result):
+    """the result as the page needs it"""
+    from .pipeline import to_json
+    out = to_json(result)
+    if sniff(data) == 'DICOM':               # browsers cannot show DICOM: send the 1280 export the detectors read
+        from .images import decode_upload, resize_long
+        jpeg, _ = resize_long(decode_upload(data), 1280)
+        out['preview'] = 'data:image/jpeg;base64,' + base64.b64encode(jpeg).decode()
+    return out
+
+
 @app.post('/api/predict')
 async def predict(request: Request):
     if not request.headers.get('content-type', '').startswith('multipart/form-data'):
@@ -145,19 +168,14 @@ async def predict(request: Request):
         return error(422, 'mode must be "full" or "quick".')
     data = await upload.read()
     await upload.close()
-    if len(data) > MAX_BYTES:
-        return error(413, 'The file is larger than 20 MB.')
-    if sniff(data) is None:
-        return error(415, 'Use a JPEG, PNG or DICOM file.')
-    if S.model is None:
-        return error(503, 'The models are still loading. Try again in a minute.' if not S.error
-                     else 'The models could not be loaded.')
+    refused = refusal(data)
+    if refused:
+        return error(*refused)
     if S.waiting > MAX_QUEUE:                # one running + MAX_QUEUE waiting
         return error(503, 'The server is busy. Try again in a minute.')
     S.waiting += 1
     try:
         async with S.lock:
-            from .pipeline import to_json
             t0 = time.perf_counter()
             result = await run_in_threadpool(S.model.predict, data, mode)
             if not result['warning']:
@@ -171,13 +189,7 @@ async def predict(request: Request):
         return error(500, 'Something went wrong while reading this X-ray.')
     finally:
         S.waiting -= 1
-    out = to_json(result)
-    if sniff(data) == 'DICOM':               # browsers cannot show DICOM: send the 1280 export the detectors read
-        from .images import decode_upload, resize_long
-        jpeg, _ = resize_long(decode_upload(data), 1280)
-        out['preview'] = 'data:image/jpeg;base64,' + base64.b64encode(jpeg).decode()
-    del data
-    return out
+    return answer(data, result)
 
 
 def _page(name):

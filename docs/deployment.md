@@ -14,16 +14,21 @@ The volume keeps the downloaded weights between runs.
 
 ## Hugging Face Spaces
 
-`tools/deploy_space.py` puts the app on a Docker Space, which needs a paid Hugging Face plan. Log in once with a token
-that has write access, then run it:
+`tools/deploy_space.py` puts the app on a Space. Log in once with a token that has write access, then run it:
 
 ```bash
 hf auth login
 python tools/deploy_space.py your-name/thirty-two
 ```
 
-Run it again after a change to update the Space. `--dry-run` lists the files it would upload. The Space builds the
-Dockerfile, downloads the weights from the GitHub release at its first start, and then answers.
+This makes a free Space. Free Spaces run on Gradio's server and lend a GPU only for the seconds it is needed
+([ZeroGPU](https://huggingface.co/docs/hub/spaces-zerogpu)). So Quick mode uses the Space's CPU, and Full mode borrows
+the GPU. Hugging Face gives every visitor some GPU time per day, and more if they are logged in. Your account needs a
+verified email address and has to be older than 30 days.
+
+With `--docker` the Space builds the Dockerfile instead, which needs a paid plan. Both kinds download the weights from
+the GitHub release when they start. Run the script again after a change to update the Space. `--dry-run some-folder`
+writes the files to a new folder and uploads nothing.
 
 ## Settings
 
@@ -36,6 +41,7 @@ Environment variables, all optional:
 | `THIRTYTWO_ASSETS_HF_REPO` | empty | a Hugging Face model repo that holds `cusp_assets.zip`, used instead of the URL |
 | `THIRTYTWO_ASSETS_SHA256` | the hash of the released zip | set it if you replace the zip; empty skips the check |
 | `THIRTYTWO_DEFAULT_MODE` | `quick` | the mode the page starts in |
+| `THIRTYTWO_DEVICE` | a GPU if there is one | `cpu` or `cuda:0` |
 
 ## API
 

@@ -2,3 +2,6 @@
 httpx==0.28.1
 pytest==9.2.0
 ruff==0.17.8
+# only for tests/test_space.py; a free Hugging Face Space has them already
+gradio==6.34.0
+spaces==0.53.0

@@ -52,6 +52,17 @@ function useFile(file, name) {
   analyse(S.mode);
 }
 
+// Sends an X-ray to the server. The free Hugging Face Space replaces this for Full mode (tools/space/space.js).
+window.send = async (image, name, mode) => {
+  const body = new FormData();
+  body.append('image', image, name);
+  body.append('mode', mode);
+  const res = await fetch('/api/predict', { method: 'POST', body });
+  const r = await res.json();
+  if (!res.ok) throw new Error(r.error || `The server answered ${res.status}.`);
+  return r;
+};
+
 async function analyse(mode) {
   S.busy = true;
   const previous = S.mode;
@@ -75,14 +86,9 @@ async function analyse(mode) {
   show(box, true);
   void fill.offsetWidth;
   fill.style.transition = `width ${Math.max(wait, 0.5)}s linear`; fill.style.width = '90%';
-  const body = new FormData();
-  body.append('image', S.file, S.name);
-  body.append('mode', mode);
   let r;
   try {
-    const res = await fetch('/api/predict', { method: 'POST', body });
-    r = await res.json();
-    if (!res.ok) throw new Error(r.error || `The server answered ${res.status}.`);
+    r = await window.send(S.file, S.name, mode);
   } catch (e) {
     S.busy = false;
     show(box, false);
