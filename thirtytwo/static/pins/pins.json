@@ -1,0 +1,242 @@
+[
+ {
+  "file": "val_28-38-it.jpg",
+  "width": 480,
+  "height": 600,
+  "sample": "val_28",
+  "id": 0,
+  "tooth": 38,
+  "class": "impacted",
+  "box": [
+   20.6,
+   25.2,
+   58.8,
+   49.7
+  ]
+ },
+ {
+  "file": "val_14-36-c.jpg",
+  "width": 480,
+  "height": 384,
+  "sample": "val_14",
+  "id": 0,
+  "tooth": 36,
+  "class": "caries",
+  "box": [
+   30.6,
+   16.7,
+   38.7,
+   66.7
+  ]
+ },
+ {
+  "file": "val_28-48-it.jpg",
+  "width": 480,
+  "height": 480,
+  "sample": "val_28",
+  "id": 1,
+  "tooth": 48,
+  "class": "impacted",
+  "box": [
+   20.6,
+   18.4,
+   58.8,
+   63.2
+  ]
+ },
+ {
+  "file": "val_14-25-c.jpg",
+  "width": 480,
+  "height": 696,
+  "sample": "val_14",
+  "id": 1,
+  "tooth": 25,
+  "class": "caries",
+  "box": [
+   32.5,
+   16.7,
+   34.9,
+   66.7
+  ]
+ },
+ {
+  "file": "val_28-28-it.jpg",
+  "width": 480,
+  "height": 432,
+  "sample": "val_28",
+  "id": 2,
+  "tooth": 28,
+  "class": "impacted",
+  "box": [
+   23.6,
+   16.7,
+   52.8,
+   66.7
+  ]
+ },
+ {
+  "file": "val_14-38-it.jpg",
+  "width": 480,
+  "height": 552,
+  "sample": "val_14",
+  "id": 2,
+  "tooth": 38,
+  "class": "impacted",
+  "box": [
+   20.6,
+   31.1,
+   58.8,
+   37.8
+  ]
+ },
+ {
+  "file": "val_28-35-dc.jpg",
+  "width": 480,
+  "height": 600,
+  "sample": "val_28",
+  "id": 3,
+  "tooth": 35,
+  "class": "deep_caries",
+  "box": [
+   20.6,
+   20.7,
+   58.8,
+   58.6
+  ]
+ },
+ {
+  "file": "val_14-36-pl.jpg",
+  "width": 480,
+  "height": 384,
+  "sample": "val_14",
+  "id": 4,
+  "tooth": 36,
+  "class": "periapical_lesion",
+  "box": [
+   30.8,
+   16.7,
+   38.4,
+   66.7
+  ]
+ },
+ {
+  "file": "val_28-18-it.jpg",
+  "width": 480,
+  "height": 480,
+  "sample": "val_28",
+  "id": 4,
+  "tooth": 18,
+  "class": "impacted",
+  "box": [
+   21.2,
+   16.7,
+   57.7,
+   66.7
+  ]
+ },
+ {
+  "file": "val_14-36-dc.jpg",
+  "width": 480,
+  "height": 696,
+  "sample": "val_14",
+  "id": 5,
+  "tooth": 36,
+  "class": "deep_caries",
+  "box": [
+   20.6,
+   22.2,
+   58.8,
+   55.7
+  ]
+ },
+ {
+  "file": "val_28-46-c.jpg",
+  "width": 480,
+  "height": 432,
+  "sample": "val_28",
+  "id": 5,
+  "tooth": 46,
+  "class": "caries",
+  "box": [
+   24.8,
+   16.7,
+   50.4,
+   66.7
+  ]
+ },
+ {
+  "file": "val_14-35-c.jpg",
+  "width": 480,
+  "height": 552,
+  "sample": "val_14",
+  "id": 6,
+  "tooth": 35,
+  "class": "caries",
+  "box": [
+   30.0,
+   16.7,
+   40.0,
+   66.7
+  ]
+ },
+ {
+  "file": "val_28-26-c.jpg",
+  "width": 480,
+  "height": 600,
+  "sample": "val_28",
+  "id": 6,
+  "tooth": 26,
+  "class": "caries",
+  "box": [
+   27.6,
+   16.7,
+   44.9,
+   66.7
+  ]
+ },
+ {
+  "file": "val_28-35-pl.jpg",
+  "width": 480,
+  "height": 384,
+  "sample": "val_28",
+  "id": 7,
+  "tooth": 35,
+  "class": "periapical_lesion",
+  "box": [
+   28.7,
+   16.7,
+   42.6,
+   66.7
+  ]
+ },
+ {
+  "file": "val_28-21-c.jpg",
+  "width": 480,
+  "height": 480,
+  "sample": "val_28",
+  "id": 8,
+  "tooth": 21,
+  "class": "caries",
+  "box": [
+   39.1,
+   16.7,
+   21.7,
+   66.7
+  ]
+ },
+ {
+  "file": "val_28-11-c.jpg",
+  "width": 480,
+  "height": 696,
+  "sample": "val_28",
+  "id": 9,
+  "tooth": 11,
+  "class": "caries",
+  "box": [
+   34.9,
+   16.7,
+   30.3,
+   66.7
+  ]
+ }
+]

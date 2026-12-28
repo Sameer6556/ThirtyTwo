@@ -13,7 +13,7 @@ const $ = (id) => document.getElementById(id);
 const S = {
   file: null, name: '', url: null, results: {}, measured: {}, mode: 'quick', expected: { full: 10, quick: 1 },
   shown: Object.fromEntries(CLASSES.map((c) => [c.key, true])), factor: 1, allTeeth: false,
-  hover: null, selected: null, view: { k: 1, x: 0, y: 0, fit: 1 }, busy: false,
+  hover: null, selected: null, open: null, focus: null, view: { k: 1, x: 0, y: 0, fit: 1 }, busy: false,
 };
 
 // ------------------------------------------------------------------ helpers
@@ -31,6 +31,86 @@ function visible() {
   return r.findings.filter((f) => S.shown[f.class] && f.score >= (thr[f.class] ?? 0.3) * S.factor);
 }
 
+// ------------------------------------------------------------------ the board of close-ups
+function start(on) {                                // the front page, or an X-ray with the board under it
+  show($('intro'), on);
+  show($('back'), !on);
+  show($('more'), !on);
+}
+
+function waitFor(text) {                            // progress without a known length
+  message('');
+  start(false);
+  show($('back'), false);                             // nothing to go back from yet
+  show($('results'), false); show($('warning'), false);
+  $('progress-text').textContent = text;
+  $('progress-fill').style.transition = 'none';
+  $('progress-fill').style.width = '15%';
+  show($('progress'), true);
+  window.scrollTo(0, 0);
+}
+
+async function openSample(sample, finding) {
+  if (S.busy) return;
+  const name = `DENTEX ${sample}.png`;
+  if (S.name === name && current() && !$('results').hidden) {      // already open: only move to the finding
+    window.scrollTo(0, 0);
+    select(finding);
+    return;
+  }
+  S.busy = true;
+  waitFor('Opening the X-ray.');
+  try {
+    const blob = await (await fetch(`samples/${sample}.png`)).blob();
+    S.busy = false;
+    useFile(new File([blob], name, { type: 'image/png' }), name, finding);
+  } catch (e) {
+    S.busy = false;
+    show($('progress'), false);
+    start(true);
+    message('The X-ray could not be loaded. Try again in a moment.');
+  }
+}
+
+function pin(p) {
+  const c = BY_KEY[p.class];
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'pin';
+  b.dataset.kind = p.class;
+  const picture = document.createElement('span');
+  picture.className = 'picture';
+  const img = new Image(p.width, p.height);
+  img.src = `pins/${p.file}`;
+  img.alt = '';
+  img.decoding = 'async';
+  const box = document.createElement('span');
+  box.className = 'box';
+  box.style.borderColor = c.colour;
+  ['left', 'top', 'width', 'height'].forEach((side, i) => { box.style[side] = `${p.box[i]}%`; });
+  picture.append(img, box);
+  const name = document.createElement('strong');
+  name.append(swatch(c.colour), c.name);
+  const tooth = document.createElement('span');
+  tooth.className = 'tooth';
+  tooth.textContent = `Tooth ${p.tooth}`;
+  b.append(picture, name, tooth);
+  b.addEventListener('click', () => openSample(p.sample, p.id));
+  return b;
+}
+
+async function board() {
+  try {
+    const pins = await (await fetch('pins/pins.json')).json();
+    $('board').append(...pins.map(pin));
+  } catch (e) { /* adding an X-ray still works */ }
+}
+
+document.querySelectorAll('.chip').forEach((chip) => chip.addEventListener('click', () => {
+  document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+  document.querySelectorAll('.pin').forEach((p) => show(p, !chip.dataset.kind || p.dataset.kind === chip.dataset.kind));
+}));
+
 // ------------------------------------------------------------------ upload
 async function health() {
   try {
@@ -42,13 +122,13 @@ async function health() {
   modeLabels();
 }
 
-function useFile(file, name) {
+function useFile(file, name, finding = null) {
   if (S.busy) return;
   message('');
-  if (file.size > 20 * 1024 * 1024) { message('The file is larger than 20 MB.'); return; }
+  if (file.size > 20 * 1024 * 1024) { message('The file is larger than 20 MB.'); window.scrollTo(0, 0); return; }
   if (S.url) URL.revokeObjectURL(S.url);
   S.file = file; S.name = name || file.name || 'x-ray'; S.url = URL.createObjectURL(file);
-  S.results = {}; S.measured = {}; S.selected = null; S.hover = null;
+  S.results = {}; S.measured = {}; S.selected = null; S.hover = null; S.open = finding;
   analyse(S.mode);
 }
 
@@ -79,8 +159,7 @@ async function analyse(mode) {
     $('mode-hint').textContent = text;
     document.querySelectorAll('input[name="mode"]').forEach((i) => { i.disabled = true; });
   } else {
-    show($('drop'), false); show($('results'), false); show($('warning'), false);
-    $('progress-text').textContent = text;
+    waitFor(text);
   }
   fill.style.transition = 'none'; fill.style.width = '0';
   show(box, true);
@@ -101,7 +180,7 @@ async function analyse(mode) {
       syncMode();
       $('mode-hint').textContent = text;
     } else {
-      show($('drop'), true);
+      start(true);
       message(text);
     }
     return;
@@ -115,6 +194,7 @@ async function analyse(mode) {
   if (r.warning) {
     $('warning-text').textContent = r.warning;
     show($('warning'), true);
+    show($('back'), true);
     return;
   }
   await showResults();
@@ -130,13 +210,18 @@ async function showResults() {
     img.dataset.src = src;
     img.src = src;
     try { await img.decode(); } catch (e) { /* drawn when it loads */ }
+    if (r !== current()) return;              // the visitor went back in the meantime
     img.style.width = `${img.naturalWidth}px`;
     img.style.height = `${img.naturalHeight}px`;
   }
+  if (fresh && !location.hash) history.pushState(null, '', '#xray');        // so the back button closes it
   show($('results'), true);
+  show($('back'), true);
   syncMode();
   if (fresh) fit();                          // a mode switch keeps the current zoom
   panel();
+  if (S.open != null) select(S.open);
+  S.open = null;
 }
 
 function syncMode() {
@@ -190,7 +275,7 @@ function panel() {
       b.addEventListener('mouseleave', () => { S.hover = null; draw(); });
       b.addEventListener('focus', () => { S.hover = f.id; draw(); });
       b.addEventListener('blur', () => { S.hover = null; draw(); });
-      b.addEventListener('click', () => { S.selected = S.selected === f.id ? null : f.id; markRows(); draw(); });
+      b.addEventListener('click', () => select(S.selected === f.id ? null : f.id));
       li.append(b);
       ul.append(li);
     }
@@ -205,6 +290,13 @@ function panel() {
   }
   markRows();
   draw();
+}
+
+function select(id) {                               // marks a finding and moves the view to it, or shows everything
+  S.selected = id;
+  S.focus = id;
+  markRows();
+  place();
 }
 
 function swatch(colour) {
@@ -251,6 +343,19 @@ function fit() {
   apply();
 }
 
+function place() {
+  fit();
+  const f = S.focus != null && visible().find((v) => v.id === S.focus);
+  if (!f) return;
+  const s = scale();
+  const [x1, y1, x2, y2] = f.box.map((v) => v * s);
+  const w = viewer.clientWidth;
+  const h = viewer.clientHeight;
+  const k = Math.max(S.view.fit, Math.min(w / ((x2 - x1) * 3), h / ((y2 - y1) * 2.2)));
+  Object.assign(S.view, { k, x: w / 2 - k * (x1 + x2) / 2, y: h / 2 - k * (y1 + y2) / 2 });
+  apply();
+}
+
 function apply() {
   const v = S.view;
   $('xray').style.transform = `translate(${v.x}px, ${v.y}px) scale(${v.k})`;
@@ -258,6 +363,7 @@ function apply() {
 }
 
 function zoomAt(px, py, factor) {
+  S.focus = null;                                   // the visitor moves the view now
   const v = S.view;
   const k = Math.min(Math.max(v.k * factor, v.fit * 0.5), v.fit * 16);
   const f = k / v.k;
@@ -359,6 +465,7 @@ viewer.addEventListener('pointermove', (e) => {
   if (!p) return;
   const q = { x: e.offsetX, y: e.offsetY };
   if (pointers.size === 1) {
+    S.focus = null;
     S.view.x += q.x - p.x;
     S.view.y += q.y - p.y;
     moved += Math.abs(q.x - p.x) + Math.abs(q.y - p.y);
@@ -412,7 +519,7 @@ viewer.addEventListener('keydown', (e) => {
   else return;
   e.preventDefault();
 });
-new ResizeObserver(() => { if (current() && !$('results').hidden) fit(); }).observe(viewer);
+new ResizeObserver(() => { if (current() && !$('results').hidden) place(); }).observe(viewer);
 
 // ------------------------------------------------------------------ downloads
 function save(blob, name) {
@@ -458,10 +565,12 @@ $('dl-json').addEventListener('click', () => {
 // ------------------------------------------------------------------ wiring
 function reset() {
   if (S.busy) return;
-  show($('results'), false); show($('warning'), false); show($('drop'), true);
+  show($('results'), false); show($('warning'), false);
+  start(true);
   message('');
+  S.results = {};
   $('file').value = '';
-  $('choose').focus();
+  window.scrollTo(0, 0);
 }
 
 $('choose').addEventListener('click', () => $('file').click());
@@ -474,14 +583,14 @@ drop.addEventListener('drop', (e) => {
   drop.classList.remove('over');
   if (e.dataTransfer.files[0]) useFile(e.dataTransfer.files[0]);
 });
-document.querySelectorAll('[data-sample]').forEach((b) => b.addEventListener('click', async () => {
-  try {
-    const blob = await (await fetch(b.dataset.sample)).blob();
-    const name = `DENTEX ${b.dataset.sample.split('/').pop()}`;
-    useFile(new File([blob], name, { type: 'image/png' }), name);
-  } catch (e) { message('The sample could not be loaded.'); }
-}));
-document.querySelectorAll('[data-again]').forEach((b) => b.addEventListener('click', reset));
+window.addEventListener('dragover', (e) => e.preventDefault());        // a file that misses the tile
+window.addEventListener('drop', (e) => {
+  if (!e.defaultPrevented && e.dataTransfer.files[0]) useFile(e.dataTransfer.files[0]);
+  e.preventDefault();
+});
+$('back').addEventListener('click', () => { if (location.hash) history.back(); else reset(); });
+window.addEventListener('popstate', () => { if (!location.hash) reset(); });
+if (location.hash) history.replaceState(null, '', location.pathname);        // a reload starts at the front page
 document.querySelectorAll('input[name="mode"]').forEach((i) => i.addEventListener('change', () => {
   if (!i.checked || S.busy) return;
   if (S.results[i.value]) { S.mode = i.value; S.selected = null; syncMode(); panel(); } else analyse(i.value);
@@ -499,8 +608,9 @@ $('reset').addEventListener('click', () => {
   $('brightness').value = 100;
   $('contrast').value = 100;
   filters();
-  fit();
+  select(null);
 });
 
 toggles();
 health();
+board();

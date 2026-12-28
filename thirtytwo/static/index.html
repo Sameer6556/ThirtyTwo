@@ -13,33 +13,27 @@
 <header class="bar">
   <div class="wrap bar-inner">
     <a class="brand" href="./">Thirty Two</a>
+    <nav aria-label="Pages"><a href="how-it-works">How it works</a><a href="accuracy">Accuracy</a><a href="about">About</a></nav>
   </div>
 </header>
 
 <main class="wrap">
-  <div class="intro">
-    <h1 class="title">Find caries, deep caries, periapical lesions and impacted teeth on a panoramic X-ray.</h1>
-    <ul class="key" aria-label="Colour and code of each finding">
-      <li><span class="swatch caries"></span>Caries <span class="code">C</span></li>
-      <li><span class="swatch deep"></span>Deep caries <span class="code">DC</span></li>
-      <li><span class="swatch peri"></span>Periapical lesion <span class="code">PL</span></li>
-      <li><span class="swatch impacted"></span>Impacted tooth <span class="code">IT</span></li>
-    </ul>
+  <div class="intro" id="intro">
+    <h1 class="title">Read a dental X-ray, tooth by tooth.</h1>
+    <p class="lede">Thirty Two marks caries, deep caries, periapical lesions and impacted teeth on a panoramic X-ray. Open a close-up, or add an X-ray of your own.</p>
+    <div class="chips" id="chips" role="group" aria-label="Show close-ups of">
+      <button type="button" class="chip" data-kind="" aria-pressed="true">All</button>
+      <button type="button" class="chip" data-kind="caries" aria-pressed="false"><span class="swatch caries"></span>Caries</button>
+      <button type="button" class="chip" data-kind="deep_caries" aria-pressed="false"><span class="swatch deep"></span>Deep caries</button>
+      <button type="button" class="chip" data-kind="periapical_lesion" aria-pressed="false"><span class="swatch peri"></span>Periapical lesion</button>
+      <button type="button" class="chip" data-kind="impacted" aria-pressed="false"><span class="swatch impacted"></span>Impacted tooth</button>
+    </div>
   </div>
 
   <section class="tool" aria-label="Tool">
-    <div class="drop" id="drop">
-      <span class="drop-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span>
-      <p class="drop-title">Drop a panoramic X-ray here, or <button type="button" class="link" id="choose">choose a file</button></p>
-      <p class="hint">JPEG, PNG or DICOM, up to 20 MB.</p>
-      <p class="samples">
-        <button type="button" class="outline" data-sample="samples/val_28.png">Try a sample</button>
-        <button type="button" class="outline" data-sample="samples/val_14.png">Try another sample</button>
-      </p>
-      <p class="privacy">Your X-ray is processed in memory and never stored.</p>
-      <input type="file" id="file" accept="image/jpeg,image/png,.dcm,.dicom,application/dicom" hidden>
-    </div>
-
+    <button type="button" class="outline back" id="back" data-again hidden>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All close-ups
+    </button>
     <p class="message" id="message" role="alert" hidden></p>
 
     <div class="progress" id="progress" hidden>
@@ -49,7 +43,6 @@
 
     <div class="warning" id="warning" hidden>
       <p id="warning-text"></p>
-      <button type="button" class="outline" data-again>Choose another X-ray</button>
     </div>
 
     <div class="results" id="results" hidden>
@@ -67,7 +60,7 @@
           <label class="range">Contrast <input type="range" id="contrast" min="40" max="250" value="100"></label>
           <label class="check"><input type="checkbox" id="all-teeth"> Show all teeth</label>
         </div>
-        <p class="disclaimer">Research prototype. Not a medical device. Don't use it to diagnose or treat anyone.</p>
+        <p class="disclaimer">Not a medical device. Don't use it to diagnose or treat anyone.</p>
       </div>
 
       <aside class="panel" aria-label="Findings">
@@ -104,17 +97,26 @@
           </button>
         </div>
 
-        <button type="button" class="link" data-again>Choose another X-ray</button>
       </aside>
     </div>
   </section>
+
+  <h2 class="more" id="more" hidden>More close-ups</h2>
+  <div class="board" id="board">
+    <div class="tile" id="drop">
+      <button type="button" class="add" id="choose">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Add an X-ray
+      </button>
+      <p class="hint">JPEG, PNG or DICOM, up to 20 MB.</p>
+      <p class="hint">Your X-ray is processed in memory and never stored.</p>
+      <input type="file" id="file" accept="image/jpeg,image/png,.dcm,.dicom,application/dicom" hidden>
+    </div>
+  </div>
 </main>
 
-<footer class="foot">
-  <div class="foot-inner">
-    <p>Thirty Two. Research prototype, not a medical device.</p>
-    <nav aria-label="Pages"><a href="./" aria-current="page">Tool</a><a href="how-it-works">How it works</a><a href="accuracy">Accuracy</a><a href="about">About</a></nav>
-  </div>
+<footer class="wrap foot">
+  <p>Thirty Two is for research and teaching. It isn't a medical device.</p>
 </footer>
 </body>
 </html>

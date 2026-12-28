@@ -46,7 +46,7 @@ const fs = require('fs');
     problems.push(...await layout(page, `${w}px start`));
     await page.screenshot({ path: `${out}/${w}-start.png` });
 
-    await page.click('[data-sample="samples/val_28.png"]');
+    await page.click('.pin');
     await page.waitForSelector('#results:not([hidden])', { timeout: 180000 });
     await page.waitForTimeout(400);
     problems.push(...await layout(page, `${w}px results`));

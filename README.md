@@ -10,7 +10,7 @@ This repository has the web app, the trained weights and all the code that train
 **[Try it in your browser](https://sameer6556.github.io/ThirtyTwo/)**. The page runs Quick mode on your own device, so
 an X-ray never leaves it.
 
-[![The app with a sample X-ray](docs/images/app.png)](https://sameer6556.github.io/ThirtyTwo/)
+[![The front page: close-ups of what it found on two X-rays](docs/images/app.png)](https://sameer6556.github.io/ThirtyTwo/)
 
 **This is a research prototype, not a medical device. Don't use it to diagnose or treat anyone.** The dataset is
 licensed for non-commercial use only, and so are the weights.
