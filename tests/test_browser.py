@@ -30,6 +30,8 @@ def test_pages(tmp_path):
         assert 'server' not in text.replace('has no server', '') and 'Content-Security-Policy' in text
         assert ' style="' not in text and '<script>' not in text                   # the policy would block both
         assert text.count('<header class="bar">') == text.count('<footer class="foot">') == text.count('id="nav"') == 1
+        for picture in re.findall(r'property="og:image" content="https://sameer6556.github.io/ThirtyTwo/([^"]+)"', text):
+            assert (site / picture).exists(), f'{name} shows {picture} when it is shared'
         for link in re.findall(r'(?:href|src|data-sample)="([^"]+)"', text):
             if link.startswith(('https://', 'browser/')):
                 continue

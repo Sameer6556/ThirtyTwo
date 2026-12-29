@@ -24,12 +24,16 @@ dentex_work_*/
 *.bmp
 *.tif
 *.tiff
+*.webp
 # the exceptions: two unmodified DENTEX validation X-rays bundled as samples (CC BY-NC-SA 4.0, see LICENSE.txt there),
 # the close-ups cut out of them,
-# and the picture of the app in the README, which shows one of them
+# the website's pictures, which show one of them, and the picture of the website in the README
 !thirtytwo/static/samples/val_14.png
 !thirtytwo/static/samples/val_28.png
 !thirtytwo/static/pins/*.jpg
+!website/img/share.png
+!website/img/tool.webp
+!website/img/xray.webp
 !docs/images/app.png
 
 # Python

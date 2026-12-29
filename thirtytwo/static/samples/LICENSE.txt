@@ -12,7 +12,8 @@ Licence: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
 (CC BY-NC-SA 4.0), https://creativecommons.org/licenses/by-nc-sa/4.0/
 These two files stay under that licence. They may be used for non-commercial purposes only,
 with credit to the DENTEX authors, and copies or adaptations must be shared under the same
-licence. The close-ups in ../pins/ are cut out of these two files, so the same licence covers them.
+licence. The close-ups and small copies in ../pins/ are made from these two files. So are the website's pictures
+(website/img/) and the picture in the README (docs/images/app.png). The same licence covers all of them.
 There are no other DENTEX images in this repository.
 
 Citation:
