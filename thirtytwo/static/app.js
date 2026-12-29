@@ -32,10 +32,9 @@ function visible() {
 }
 
 // ------------------------------------------------------------------ the board of close-ups
-function start(on) {                                // the front page, or an X-ray with the board under it
+function start(on) {                                // choosing an X-ray, or looking at one
   show($('intro'), on);
   show($('back'), !on);
-  show($('more'), !on);
 }
 
 function waitFor(text) {                            // progress without a known length
@@ -62,6 +61,7 @@ async function openSample(sample, finding) {
   waitFor('Opening the X-ray.');
   try {
     const blob = await (await fetch(`samples/${sample}.png`)).blob();
+    if (location.hash.startsWith('#val_')) history.replaceState(null, '', location.pathname);     // came from a link to it
     S.busy = false;
     useFile(new File([blob], name, { type: 'image/png' }), name, finding);
   } catch (e) {
@@ -252,7 +252,7 @@ function panel() {
     if (!fs.length) continue;
     const g = document.createElement('div');
     g.className = 'group';
-    const h = document.createElement('h3');
+    const h = document.createElement('h2');
     h.append(swatch(c.colour), `${c.name} (${fs.length})`);
     const ul = document.createElement('ul');
     for (const f of fs) {
@@ -269,8 +269,11 @@ function panel() {
       const pct = document.createElement('span');
       pct.className = 'pct num';
       pct.textContent = `${Math.round(f.score * 100)}%`;
+      const sure = document.createElement('span');
+      sure.className = 'visually-hidden';
+      sure.textContent = ' confidence';
+      pct.append(sure);
       b.append(swatch(c.colour), name, tooth, pct);
-      b.setAttribute('aria-label', `${c.name}, ${tooth.textContent.toLowerCase()}, ${pct.textContent} confidence`);
       b.addEventListener('mouseenter', () => { S.hover = f.id; draw(); });
       b.addEventListener('mouseleave', () => { S.hover = null; draw(); });
       b.addEventListener('focus', () => { S.hover = f.id; draw(); });
@@ -378,7 +381,7 @@ function filters() {
 }
 
 function label(c, text, x, y, colour, size) {
-  c.font = `600 ${size}px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+  c.font = `600 ${size}px "Open Sans", "Segoe UI", Roboto, Arial, sans-serif`;
   const w = c.measureText(text).width + size * 0.6;
   const h = size * 1.45;
   const ty = y - h >= 0 ? y - h : y;
@@ -399,7 +402,7 @@ function paint(c, to, opts) {
       const [x, y, w, h] = to(t.box);
       c.strokeStyle = 'rgba(250, 250, 249, 0.35)';
       c.strokeRect(x, y, w, h);
-      c.font = `500 ${opts.small}px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+      c.font = `500 ${opts.small}px "Open Sans", "Segoe UI", Roboto, Arial, sans-serif`;
       c.fillStyle = 'rgba(250, 250, 249, 0.7)';
       c.textBaseline = 'top';
       c.fillText(String(t.fdi), x + 3, y + 2);
@@ -574,6 +577,7 @@ function reset() {
 }
 
 $('choose').addEventListener('click', () => $('file').click());
+document.querySelectorAll('.example').forEach((b) => b.addEventListener('click', () => openSample(b.dataset.sample.match(/val_\d+/)[0], null)));
 $('file').addEventListener('change', (e) => { if (e.target.files[0]) useFile(e.target.files[0]); });
 const drop = $('drop');
 drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
@@ -590,7 +594,8 @@ window.addEventListener('drop', (e) => {
 });
 $('back').addEventListener('click', () => { if (location.hash) history.back(); else reset(); });
 window.addEventListener('popstate', () => { if (!location.hash) reset(); });
-if (location.hash) history.replaceState(null, '', location.pathname);        // a reload starts at the front page
+const asked = location.hash.match(/^#(val_\d+)(?:-(\d+))?$/);                 // a link to an example, or to one of its findings
+if (location.hash && !asked) history.replaceState(null, '', location.pathname);         // a reload starts at the beginning
 document.querySelectorAll('input[name="mode"]').forEach((i) => i.addEventListener('change', () => {
   if (!i.checked || S.busy) return;
   if (S.results[i.value]) { S.mode = i.value; S.selected = null; syncMode(); panel(); } else analyse(i.value);
@@ -612,5 +617,5 @@ $('reset').addEventListener('click', () => {
 });
 
 toggles();
-health();
+health().then(() => { if (asked) openSample(asked[1], asked[2] === undefined ? null : Number(asked[2])); });
 board();

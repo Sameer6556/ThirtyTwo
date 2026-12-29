@@ -7,10 +7,10 @@ teeth. Each finding is a box on the image with its tooth number. It is named aft
 
 This repository has the web app, the trained weights and all the code that trained them.
 
-**[Try it in your browser](https://sameer6556.github.io/ThirtyTwo/)**. The page runs Quick mode on your own device, so
+**[Try it in your browser](https://sameer6556.github.io/ThirtyTwo/)**. The website runs Quick mode on your own device, so
 an X-ray never leaves it.
 
-[![The front page: close-ups of what it found on two X-rays](docs/images/app.png)](https://sameer6556.github.io/ThirtyTwo/)
+[![The website: a panoramic X-ray with ten findings, each with its tooth number](docs/images/app.png)](https://sameer6556.github.io/ThirtyTwo/)
 
 **This is a research prototype, not a medical device. Don't use it to diagnose or treat anyone.** The dataset is
 licensed for non-commercial use only, and so are the weights.
@@ -131,6 +131,7 @@ thirtytwo/            the app: pipeline, server, web pages, settings
   twinarch/           the tooth classifier: network, dataset, training, prediction
   training/           the study: detectors, self-training, both protocols, result tables
 browser/              Quick mode in JavaScript, for the website
+website/              the website's front page and pictures
 tools/                DENTEX download, accuracy check, website, Hugging Face upload
 tests/                unit tests, a miniature training run, app and website tests with the real weights
 notebooks/            the Kaggle notebook the reported runs were made with

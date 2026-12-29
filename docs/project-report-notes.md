@@ -364,7 +364,7 @@ fall below 3:1.
 | `tools/check_colours.py` | The colour-blindness and contrast check of the class colours |
 | `tools/screenshots.js` | The browser check |
 | `tools/deploy_space.py`, `tools/space/` | The upload to Hugging Face and the files only a free Space needs |
-| `browser/`, `tools/build_site.py`, `tools/export_onnx.py` | Quick mode as a website without a server (section 14) |
+| `website/`, `browser/`, `tools/build_site.py`, `tools/export_onnx.py` | Quick mode as a website without a server (section 14) |
 | `tests/` | pytest suite (section 7) |
 | `docs/accuracy-check.md` | The full accuracy report, including per-member differences |
 | `docs/training.md`, `docs/deployment.md` | How to train and how to host it |

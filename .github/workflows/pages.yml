@@ -9,6 +9,7 @@ on:
       - thirtytwo/settings/**
       - thirtytwo/static/**
       - tools/build_site.py
+      - website/**
       - .github/workflows/pages.yml
   workflow_dispatch:
 

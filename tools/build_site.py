@@ -3,7 +3,8 @@
     python tools/build_site.py site
     python -m http.server --directory site
 
-It is the app's own page plus browser/, the runtime (onnxruntime-web) and the two Quick models from the GitHub release.
+It is website/ with the front page, the app's own pages, browser/, the runtime (onnxruntime-web) and the two Quick
+models from the GitHub release. The app's first page, where an X-ray is checked, is check.html there.
 .github/workflows/pages.yml publishes it on GitHub Pages. --models takes the models from a folder instead, for example
 after `python tools/export_onnx.py folder`.
 """
@@ -39,14 +40,12 @@ MODELS = {'tooth': 'quick_tooth_detector.onnx', 'disease': 'quick_disease_detect
 POLICY = ("default-src 'self'; img-src 'self' blob: data:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; "
           "connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'")
 VIEWPORT = '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-CODE = '<a href="https://github.com/Sameer6556/ThirtyTwo" rel="noreferrer">Code</a>'
-EVERY_PAGE = [(VIEWPORT, f'{VIEWPORT}<meta http-equiv="Content-Security-Policy" content="{POLICY}">\n'),
-              ('</a></nav>\n', f'</a>{CODE}</nav>\n')]
+STYLE = '<link rel="stylesheet" href="app.css">\n'
 SUMMARY = '<p class="summary" id="summary" aria-live="polite"></p>\n'
 SOURCE = ('        <p class="hint"><span id="source-text"></span> '
           '<button type="button" class="link" id="run-now" hidden>Run it live</button></p>\n')
 PAGES = {   # what the pages say about the server, and what is true here
-    'index.html': [
+    'check.html': [
         ('<script src="app.js" defer></script>\n',
          '<script src="app.js" defer></script>\n<script src="browser/page.js" type="module"></script>\n'),
         ('JPEG, PNG or DICOM, up to 20 MB.',
@@ -63,6 +62,7 @@ PAGES = {   # what the pages say about the server, and what is true here
          '      the page loads nothing from other websites.',
          'This website has no server that could see your X-ray. The models are downloaded to your browser and run\n'
          '      there, so the X-ray never leaves your device. The page loads nothing from other websites.'),
+        ('<a href="./">Try it on an X-ray</a>', '<a href="check.html">Try it on an X-ray</a>'),
     ],
     'how-it-works.html': [
         ('Typical times on this server, the same ones the tool shows. The tool starts in Quick mode; switch\n'
@@ -96,18 +96,41 @@ def fetch(name, folder):
     (folder / name).write_bytes(data)
 
 
+def part(text, start, end):
+    """the piece of a page from start to end, both included"""
+    i = text.index(start)
+    return text[i:text.index(end, i) + len(end)]
+
+
+def swap(name, text, changes):
+    for old, new in changes:
+        if text.count(old) != 1:
+            raise SystemExit(f'{name} should contain this exactly once: {old}')
+        text = text.replace(old, new)
+    return text
+
+
 def pages(site):
-    """the app's pages, with the sentences and the script tag that differ here"""
+    """the website's own pages, and the app's with their header and footer and the sentences that differ here"""
     shutil.copytree(C.SETTINGS.parent / 'static', site, ignore=shutil.ignore_patterns('times.js'))
-    for name, changes in PAGES.items():
-        text = (site / name).read_text(encoding='utf-8')
-        for old, new in EVERY_PAGE + changes:
-            if text.count(old) != 1:
-                raise SystemExit(f'{name} should contain this exactly once: {old}')
-            text = text.replace(old, new)
+    (site / 'index.html').rename(site / 'check.html')
+    shutil.copytree(ROOT / 'website', site, dirs_exist_ok=True)
+    front = (site / 'index.html').read_text(encoding='utf-8')
+    header, footer = part(front, '<header class="bar">', '</header>'), part(front, '<footer', '</footer>')
+    for page in site.glob('*.html'):
+        name, text = page.name, page.read_text(encoding='utf-8')
+        # the 404 page appears at any address, so it needs its <base>
+        policy = POLICY.replace("base-uri 'none'", "base-uri 'self'") if name == '404.html' else POLICY
+        changes = [(VIEWPORT, f'{VIEWPORT}<meta http-equiv="Content-Security-Policy" content="{policy}">\n')]
+        if name in PAGES:                                       # one of the app's
+            here = header.replace(f'href="{name}"', f'href="{name}" aria-current="page"')
+            changes += [(STYLE, f'{STYLE}<link rel="stylesheet" href="home.css">\n<script src="menu.js"></script>\n'),
+                        (part(text, '<header class="bar">', '</header>'), here),
+                        (part(text, '<footer', '</footer>'), footer)] + PAGES[name]
+        text = swap(name, text, changes)
         for other in PAGES:                                    # the app's server knows /about, other hosts only about.html
             text = text.replace(f'href="{Path(other).stem}"', f'href="{other}"')
-        (site / name).write_text(text, encoding='utf-8', newline='\n')
+        page.write_text(text, encoding='utf-8', newline='\n')
     (site / 'api').mkdir()
     (site / 'api' / 'health').write_text('{"default_mode": "quick"}\n')       # app.js asks for it
     (site / '.nojekyll').touch()

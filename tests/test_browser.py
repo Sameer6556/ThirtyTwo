@@ -24,13 +24,29 @@ def node(script, folder):
 def test_pages(tmp_path):
     site = tmp_path / 'site'
     build_site.pages(site)
-    for page in site.glob('*.html'):
-        text = page.read_text(encoding='utf-8')
+    pages = {p.name: p.read_text(encoding='utf-8') for p in site.glob('*.html')}
+    assert set(pages) == {'index.html', 'check.html', 'how-it-works.html', 'accuracy.html', 'about.html', 'legal.html', '404.html'}
+    for name, text in pages.items():
         assert 'server' not in text.replace('has no server', '') and 'Content-Security-Policy' in text
+        assert ' style="' not in text and '<script>' not in text                   # the policy would block both
+        assert text.count('<header class="bar">') == text.count('<footer class="foot">') == text.count('id="nav"') == 1
         for link in re.findall(r'(?:href|src|data-sample)="([^"]+)"', text):
-            if not link.startswith(('https://', 'browser/')):
-                assert (site / link).exists(), f'{page.name} links to {link}'
+            if link.startswith(('https://', 'browser/')):
+                continue
+            file, _, anchor = link.partition('#')
+            target = 'index.html' if file == './' else file or name
+            assert (site / target).exists(), f'{name} links to {link}'
+            assert not anchor or anchor.startswith('val_') or f'id="{anchor}"' in pages[target], f'{name} links to {link}'
     assert (site / 'api' / 'health').is_file()
+
+
+def test_front_page_shows_the_saved_result():
+    page = (ROOT / 'website' / 'index.html').read_text(encoding='utf-8')
+    result = json.loads((ROOT / 'browser' / 'samples' / 'val_28.json').read_text(encoding='utf-8'))
+    shown = {f['id']: f for f in result['findings'] if f['score'] >= result['thresholds'][f['class']]}
+    links = {int(i): label for i, label in re.findall(r'href="check.html#val_28-(\d+)" aria-label="([^"]+)"', page)}
+    assert links == {i: f"{f['tooth']} {f['name']}" for i, f in shown.items()}
+    assert f"{len(shown)} findings on {len({f['tooth'] for f in shown.values()})} teeth" in page
 
 
 @needs_node
