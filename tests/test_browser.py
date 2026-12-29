@@ -25,9 +25,9 @@ def test_pages(tmp_path):
     site = tmp_path / 'site'
     build_site.pages(site)
     pages = {p.name: p.read_text(encoding='utf-8') for p in site.glob('*.html')}
-    assert set(pages) == {'index.html', 'check.html', 'how-it-works.html', 'accuracy.html', 'about.html', 'legal.html', '404.html'}
+    assert set(pages) == {'index.html', 'check.html', 'examples.html', 'privacy.html', 'terms.html', 'credits.html', '404.html'}
     for name, text in pages.items():
-        assert 'server' not in text.replace('has no server', '') and 'Content-Security-Policy' in text
+        assert 'server' not in text and 'Content-Security-Policy' in text
         assert ' style="' not in text and '<script>' not in text                   # the policy would block both
         assert text.count('<header class="bar">') == text.count('<footer class="foot">') == text.count('id="nav"') == 1
         for picture in re.findall(r'property="og:image" content="https://sameer6556.github.io/ThirtyTwo/([^"]+)"', text):
@@ -36,19 +36,32 @@ def test_pages(tmp_path):
             if link.startswith(('https://', 'browser/')):
                 continue
             file, _, anchor = link.partition('#')
-            target = 'index.html' if file == './' else file or name
-            assert (site / target).exists(), f'{name} links to {link}'
-            assert not anchor or anchor.startswith('val_') or f'id="{anchor}"' in pages[target], f'{name} links to {link}'
+            assert (site / ('index.html' if file == './' else file)).exists(), f'{name} links to {link}'
+            assert not anchor or link.startswith('check.html#val_'), f'{link} only jumps, every link should open a page'
     assert (site / 'api' / 'health').is_file()
 
 
-def test_front_page_shows_the_saved_result():
-    page = (ROOT / 'website' / 'index.html').read_text(encoding='utf-8')
-    result = json.loads((ROOT / 'browser' / 'samples' / 'val_28.json').read_text(encoding='utf-8'))
-    shown = {f['id']: f for f in result['findings'] if f['score'] >= result['thresholds'][f['class']]}
-    links = {int(i): label for i, label in re.findall(r'href="check.html#val_28-(\d+)" aria-label="([^"]+)"', page)}
-    assert links == {i: f"{f['tooth']} {f['name']}" for i, f in shown.items()}
-    assert f"{len(shown)} findings on {len({f['tooth'] for f in shown.values()})} teeth" in page
+def shown(sample):
+    """the findings that the page shows for one of the two examples, by id"""
+    result = json.loads((ROOT / 'browser' / 'samples' / f'{sample}.json').read_text(encoding='utf-8'))
+    return {f['id']: f for f in result['findings'] if f['score'] >= result['thresholds'][f['class']]}
+
+
+def test_pages_show_the_saved_results():
+    front, examples = ((ROOT / 'website' / name).read_text(encoding='utf-8') for name in ('index.html', 'examples.html'))
+    found = {sample: shown(sample) for sample in ('val_28', 'val_14')}
+    outlines = {int(i): label for i, label in re.findall(r'href="check.html#val_28-(\d+)" aria-label="([^"]+)"', front)}
+    assert outlines == {i: f"{f['tooth']} {f['name']}" for i, f in found['val_28'].items()}
+    for sample, findings in found.items():
+        box = examples.split(f'href="check.html#{sample}">')[1].split('</a>')[0]
+        assert f"{len(findings)} findings on {len({f['tooth'] for f in findings.values()})} teeth" in box
+        assert box.count('<rect') == len(findings)
+    pins = json.loads((ROOT / 'thirtytwo' / 'static' / 'pins' / 'pins.json').read_text(encoding='utf-8'))
+    for p in pins:
+        f = found[p['sample']][p['id']]
+        pin = examples.split(f'href="check.html#{p["sample"]}-{p["id"]}">')[1].split('</a>')[0]
+        assert p['file'] in pin and f"</span>{f['name']}<" in pin and f"Tooth {f['tooth']}<" in pin
+    assert examples.count('class="pin"') == len(pins)
 
 
 @needs_node

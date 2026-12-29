@@ -3,8 +3,8 @@
     python tools/build_site.py site
     python -m http.server --directory site
 
-It is website/ with the front page, the app's own pages, browser/, the runtime (onnxruntime-web) and the two Quick
-models from the GitHub release. The app's first page, where an X-ray is checked, is check.html there.
+It is website/ with the front page, the app's page that checks an X-ray (check.html there), browser/, the runtime
+(onnxruntime-web) and the two Quick models from the GitHub release.
 .github/workflows/pages.yml publishes it on GitHub Pages. --models takes the models from a folder instead, for example
 after `python tools/export_onnx.py folder`.
 """
@@ -44,35 +44,22 @@ STYLE = '<link rel="stylesheet" href="app.css">\n'
 SUMMARY = '<p class="summary" id="summary" aria-live="polite"></p>\n'
 SOURCE = ('        <p class="hint"><span id="source-text"></span> '
           '<button type="button" class="link" id="run-now" hidden>Run it live</button></p>\n')
-PAGES = {   # what the pages say about the server, and what is true here
-    'check.html': [
-        ('<script src="app.js" defer></script>\n',
-         '<script src="app.js" defer></script>\n<script src="browser/page.js" type="module"></script>\n'),
-        ('JPEG, PNG or DICOM, up to 20 MB.',
-         'JPEG or PNG, up to 20 MB. The first X-ray also downloads the models, about 65 MB.'),
-        ('Your X-ray is processed in memory and never stored.',
-         'The models run in your browser. Your X-ray never leaves this device.'),
-        ('accept="image/jpeg,image/png,.dcm,.dicom,application/dicom"', 'accept="image/jpeg,image/png"'),
-        (SUMMARY, SUMMARY + SOURCE),
-        ('<fieldset class="block">\n          <legend>Mode</legend>',              # Full mode does not run here
-         '<fieldset class="block" hidden>\n          <legend>Mode</legend>'),
-    ],
-    'about.html': [
-        ('Your X-ray is processed in memory and never stored. Nothing about it is written to disk or to the logs, and\n'
-         '      the page loads nothing from other websites.',
-         'This website has no server that could see your X-ray. The models are downloaded to your browser and run\n'
-         '      there, so the X-ray never leaves your device. The page loads nothing from other websites.'),
-        ('<a href="./">Try it on an X-ray</a>', '<a href="check.html">Try it on an X-ray</a>'),
-    ],
-    'how-it-works.html': [
-        ('Typical times on this server, the same ones the tool shows. The tool starts in Quick mode; switch\n'
-         '      to Full in the findings panel.',
-         'Typical times of the app on a computer. This website runs Quick mode in your browser. For Full\n'
-         '      mode, run the app from <a href="https://github.com/Sameer6556/ThirtyTwo" rel="noreferrer">GitHub</a>.'),
-        ('<script src="times.js" defer></script>\n', ''),
-    ],
-    'accuracy.html': [],
-}
+APP_ONLY = ('how-it-works.html', 'accuracy.html', 'about.html', 'times.js')
+LEDE = ('    <p class="lede">Add a panoramic X-ray and see possible caries, deep caries, periapical lesions and impacted teeth, '
+        'each with the number of its tooth.</p>\n')
+CHECK = [   # what the app's page says about its server, and what is true here
+    (LEDE, ''),
+    ('<script src="app.js" defer></script>\n',
+     '<script src="app.js" defer></script>\n<script src="browser/page.js" type="module"></script>\n'),
+    ('JPEG, PNG or DICOM, up to 20 MB.',
+     'JPEG or PNG, up to 20 MB. The first X-ray also downloads the models, about 65 MB.'),
+    ('Your X-ray is processed in memory and never stored.',
+     'The models run in your browser. Your X-ray never leaves this device.'),
+    ('accept="image/jpeg,image/png,.dcm,.dicom,application/dicom"', 'accept="image/jpeg,image/png"'),
+    (SUMMARY, SUMMARY + SOURCE),
+    ('<fieldset class="block">\n          <legend>Mode</legend>',              # Full mode does not run here
+     '<fieldset class="block" hidden>\n          <legend>Mode</legend>'),
+]
 
 
 def quick_settings():
@@ -112,25 +99,23 @@ def swap(name, text, changes):
 
 def pages(site):
     """the website's own pages, and the app's with their header and footer and the sentences that differ here"""
-    shutil.copytree(C.SETTINGS.parent / 'static', site, ignore=shutil.ignore_patterns('times.js'))
+    shutil.copytree(C.SETTINGS.parent / 'static', site, ignore=shutil.ignore_patterns(*APP_ONLY))
     (site / 'index.html').rename(site / 'check.html')
     shutil.copytree(ROOT / 'website', site, dirs_exist_ok=True)
     front = (site / 'index.html').read_text(encoding='utf-8')
-    header, footer = part(front, '<header class="bar">', '</header>'), part(front, '<footer', '</footer>')
     for page in site.glob('*.html'):
         name, text = page.name, page.read_text(encoding='utf-8')
         # the 404 page appears at any address, so it needs its <base>
         policy = POLICY.replace("base-uri 'none'", "base-uri 'self'") if name == '404.html' else POLICY
         changes = [(VIEWPORT, f'{VIEWPORT}<meta http-equiv="Content-Security-Policy" content="{policy}">\n')]
-        if name in PAGES:                                       # one of the app's
-            here = header.replace(f'href="{name}"', f'href="{name}" aria-current="page"')
+        if name == 'check.html':
+            header, footer = (part(front, start, end).replace('href="check.html"', 'href="check.html" aria-current="page"')
+                              for start, end in (('<header class="bar">', '</header>'), ('<footer', '</footer>')))
             changes += [(STYLE, f'{STYLE}<link rel="stylesheet" href="home.css">\n<script src="menu.js"></script>\n'),
-                        (part(text, '<header class="bar">', '</header>'), here),
-                        (part(text, '<footer', '</footer>'), footer)] + PAGES[name]
-        text = swap(name, text, changes)
-        for other in PAGES:                                    # the app's server knows /about, other hosts only about.html
-            text = text.replace(f'href="{Path(other).stem}"', f'href="{other}"')
-        page.write_text(text, encoding='utf-8', newline='\n')
+                        (part(text, '<header class="bar">', '</header>'), header),
+                        (part(text, '<footer', '</footer>'), footer),
+                        (part(text, '  <h2 class="more">', 'id="board"></div>\n'), '')] + CHECK       # examples.html has those
+        page.write_text(swap(name, text, changes), encoding='utf-8', newline='\n')
     (site / 'api').mkdir()
     (site / 'api' / 'health').write_text('{"default_mode": "quick"}\n')       # app.js asks for it
     (site / '.nojekyll').touch()

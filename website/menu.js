@@ -1,15 +1,19 @@
-// The menu button on small screens.
+// The bar at the top of every page.
 'use strict';
-document.documentElement.classList.add('js');
 
 document.addEventListener('DOMContentLoaded', () => {
-  const button = document.querySelector('.menu');
+  const bar = document.querySelector('.bar');
   const nav = document.getElementById('nav');
-  const open = (on) => {
-    nav.classList.toggle('open', on);
-    button.setAttribute('aria-expanded', on);
-    button.textContent = on ? 'Close' : 'Menu';
-  };
-  button.addEventListener('click', () => open(!nav.classList.contains('open')));
-  nav.addEventListener('click', (e) => { if (e.target.closest('a')) open(false); });
+  const menu = document.querySelector('.menu');
+
+  // it is clear over the big X-ray of the front page, and white everywhere else
+  const paint = () => bar.classList.toggle('solid', scrollY > 40 || nav.classList.contains('open'));
+  const open = (on) => { nav.classList.toggle('open', on); menu.setAttribute('aria-expanded', on); paint(); };
+
+  menu.addEventListener('click', () => open(!nav.classList.contains('open')));                    // on small screens
+  document.addEventListener('click', (e) => { if (!bar.contains(e.target)) open(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { open(false); menu.focus(); } });
+  nav.addEventListener('focusout', (e) => { if (e.relatedTarget && !bar.contains(e.relatedTarget)) open(false); });
+  addEventListener('scroll', paint, { passive: true });
+  addEventListener('pageshow', () => open(false));                                                // back from another page
 });

@@ -1,5 +1,7 @@
 // The page without a server. app.js hands every X-ray to window.send; here a worker in this browser answers it. The two
 // samples show their saved results first, because the models have to be downloaded before they can run.
+import { take } from './handover.js';
+
 const $ = (id) => document.getElementById(id);
 const SAVED = { 'DENTEX val_14.png': 'val_14.json', 'DENTEX val_28.png': 'val_28.json' };
 let threads = window.crossOriginIsolated ? Math.min(6, Math.ceil((navigator.hardwareConcurrency || 2) / 2)) : 1;
@@ -111,6 +113,7 @@ const prepare = () => worker.postMessage(null);      // while the visitor is sti
 $('choose').addEventListener('click', prepare, { once: true });
 $('drop').addEventListener('dragenter', prepare, { once: true });
 connect();
+take((file) => useFile(file, file.name)).catch(() => {});     // chosen on the front page
 
 // Several threads need two headers that GitHub Pages does not send. sw.js adds them, but only to pages that are loaded
 // through it, so the first visit loads the page a second time, unless the visitor was quicker.

@@ -14,8 +14,8 @@ The volume keeps the downloaded weights between runs.
 
 ## The website on GitHub Pages
 
-https://sameer6556.github.io/ThirtyTwo/ has no server. `website/` holds its front page. The other pages are the app's own,
-with Quick mode rewritten in JavaScript (`browser/`), so the two models run on the visitor's device.
+https://sameer6556.github.io/ThirtyTwo/ has no server. `website/` holds its pages. The one that checks an X-ray is the
+app's own, with Quick mode rewritten in JavaScript (`browser/`), so the two models run on the visitor's device.
 `tools/build_site.py` puts it together:
 
 ```bash

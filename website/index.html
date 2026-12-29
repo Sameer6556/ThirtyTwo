@@ -4,158 +4,65 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thirty Two: read a dental X-ray, tooth by tooth</title>
-<meta name="description" content="Add a panoramic dental X-ray and see possible caries, deep caries, periapical lesions and impacted teeth, each with its tooth number. Free, and your X-ray stays on your device.">
+<meta name="description" content="Choose a panoramic dental X-ray and see possible decay, root infections and impacted teeth, each with the number of its tooth. It stays on your device.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Read a dental X-ray, tooth by tooth">
-<meta property="og:description" content="Add a panoramic X-ray and see possible findings, each with the number of its tooth.">
+<meta property="og:description" content="Choose a panoramic dental X-ray and see possible decay, root infections and impacted teeth, each with the number of its tooth. It stays on your device.">
 <meta property="og:url" content="https://sameer6556.github.io/ThirtyTwo/">
 <meta property="og:image" content="https://sameer6556.github.io/ThirtyTwo/img/share.png">
-<meta name="theme-color" content="#0b5cab">
+<meta name="theme-color" content="#002d39">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="home.css">
 <script src="menu.js"></script>
+<script src="front.js" type="module"></script>
 </head>
-<body>
+<body class="front">
 <header class="bar">
   <div class="wrap bar-inner">
-    <a class="brand" href="./"><svg aria-hidden="true" viewBox="0 0 34 38"><path d="M17 5.200C14 5.200 12.500 2 8.600 2 4 2 1 5.800 1 11.300c0 4.600 1.900 7.300 2.900 11.400C5 27.200 5 36 9.200 36c3.700 0 3.300-10.600 7.800-10.600S21.100 36 24.800 36c4.200 0 4.200-8.800 5.300-13.300 1-4.100 2.900-6.800 2.900-11.400C33 5.800 30 2 25.400 2 21.500 2 20 5.200 17 5.200z" fill="#0b5cab"/><text x="17" y="19.500" text-anchor="middle" font-family="Poppins,Arial,sans-serif" font-weight="600" font-size="12.500" fill="#fff">32</text></svg>Thirty Two</a>
-    <button type="button" class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
-    <nav id="nav" aria-label="Main"><a href="./#finds">What it finds</a><a href="how-it-works.html">How it works</a><a href="accuracy.html">Accuracy</a><a href="./#questions">Questions</a><a class="button" href="check.html">Check an X-ray</a></nav>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i></button>
+    <nav id="nav" aria-label="Main">
+      <div><a href="check.html">Check an X-ray</a><a href="examples.html">Examples</a></div>
+      <div><a href="privacy.html">Privacy</a><a href="credits.html">Credits</a></div>
+    </nav>
+    <a class="brand" href="./"><svg aria-hidden="true" viewBox="0 0 34 38"><path d="M17 5.200C14 5.200 12.500 2 8.600 2 4 2 1 5.800 1 11.300c0 4.600 1.900 7.300 2.900 11.400C5 27.200 5 36 9.200 36c3.700 0 3.300-10.600 7.800-10.600S21.100 36 24.800 36c4.200 0 4.200-8.800 5.300-13.300 1-4.100 2.900-6.800 2.900-11.400C33 5.800 30 2 25.400 2 21.500 2 20 5.200 17 5.200z"/><text x="17" y="19.500" text-anchor="middle">32</text></svg>Thirty Two</a>
+    <a class="round add" href="check.html" aria-label="Check an X-ray"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m-4.500 4.500L12 4l4.500 4.500M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></a>
+    <a class="round code-link" href="https://github.com/Sameer6556/ThirtyTwo" aria-label="Source code on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.500a10.500 10.500 0 0 0-3.300 20.500c.5.100.700-.2.700-.5v-1.900c-2.900.6-3.500-1.400-3.500-1.400-.5-1.200-1.200-1.500-1.200-1.500-1-.7.1-.7.1-.7 1 .1 1.600 1.100 1.600 1.100 1 1.600 2.500 1.200 3.100.9.100-.7.4-1.200.7-1.400-2.300-.3-4.800-1.200-4.800-5.200 0-1.100.4-2.100 1.100-2.800-.1-.3-.5-1.300.1-2.800 0 0 .9-.3 2.900 1.100a10 10 0 0 1 5.300 0c2-1.400 2.900-1.100 2.900-1.100.6 1.500.2 2.500.1 2.800.7.700 1.100 1.700 1.100 2.800 0 4-2.500 4.900-4.800 5.200.4.300.7.900.7 1.900v2.900c0 .3.200.6.700.5A10.500 10.500 0 0 0 12 1.500z"/></svg></a>
   </div>
 </header>
 
-<main>
-  <section class="hero">
-    <div class="wrap">
-      <div class="words">
-        <h1>Read a dental <span class="whole">X-ray</span>, tooth by tooth.</h1>
-        <div>
-          <p>Add a panoramic X-ray and Thirty Two marks possible decay, root infections and impacted teeth. Every finding comes with the number of its tooth.</p>
-          <div class="actions"><a class="button" href="check.html">Check an X-ray</a><a href="check.html#val_28">See an example</a></div>
-        </div>
-      </div>
-      <figure class="scan">
-        <img src="img/xray.webp" width="1840" height="964" alt="A panoramic X-ray of all teeth">
-        <svg viewBox="0 0 2872 1504" role="group" aria-label="Findings on this X-ray">
-        <a class="c" href="check.html#val_28-5" aria-label="46 Caries"><rect x="980" y="968" width="215" height="255" rx="6"/><rect class="tag" x="980" y="920" width="172" height="48" rx="5"/><text x="991" y="956">46 Caries</text></a>
-        <a class="c" href="check.html#val_28-6" aria-label="26 Caries"><rect x="1762" y="647" width="166" height="307" rx="6"/><rect class="tag" x="1762" y="599" width="172" height="48" rx="5"/><text x="1773" y="635">26 Caries</text></a>
-        <a class="pl" href="check.html#val_28-7" aria-label="35 Periapical lesion"><rect x="1783" y="943" width="225" height="271" rx="6"/><rect class="tag" x="1783" y="1266" width="337" height="48" rx="5"/><text x="1794" y="1302">35 Periapical lesion</text></a>
-        <a class="dc" href="check.html#val_28-3" aria-label="35 Deep caries"><rect x="1798" y="957" width="195" height="243" rx="6"/><rect class="tag" x="1783" y="1218" width="261" height="48" rx="5"/><text x="1794" y="1254">35 Deep caries</text></a>
-        <a class="it" href="check.html#val_28-1" aria-label="48 Impacted tooth"><rect x="726" y="912" width="185" height="198" rx="6"/><rect class="tag" x="726" y="864" width="225" height="48" rx="5"/><text x="737" y="900">48 Impacted</text></a>
-        <a class="it" href="check.html#val_28-0" aria-label="38 Impacted tooth"><rect x="2082" y="913" width="185" height="195" rx="6"/><rect class="tag" x="2082" y="865" width="225" height="48" rx="5"/><text x="2093" y="901">38 Impacted</text></a>
-        <a class="it" href="check.html#val_28-2" aria-label="28 Impacted tooth"><rect x="1946" y="573" width="172" height="195" rx="6"/><rect class="tag" x="1946" y="525" width="225" height="48" rx="5"/><text x="1957" y="561">28 Impacted</text></a>
-        <a class="it" href="check.html#val_28-4" aria-label="18 Impacted tooth"><rect x="830" y="590" width="162" height="187" rx="6"/><rect class="tag" x="830" y="542" width="225" height="48" rx="5"/><text x="841" y="578">18 Impacted</text></a>
-        <a class="c" href="check.html#val_28-9" aria-label="11 Caries"><rect x="1372" y="658" width="93" height="307" rx="6"/><rect class="tag" x="1286" y="610" width="172" height="48" rx="5"/><text x="1297" y="646">11 Caries</text></a>
-        <a class="c" href="check.html#val_28-8" aria-label="21 Caries"><rect x="1470" y="663" width="82" height="292" rx="6"/><rect class="tag" x="1470" y="615" width="172" height="48" rx="5"/><text x="1481" y="651">21 Caries</text></a>
-        </svg>
-        <figcaption>10 findings on 9 teeth. Select one to see it up close.</figcaption>
-      </figure>
+<main class="hero">
+  <svg class="xray" viewBox="640 480 1720 860" role="group" aria-label="Findings on example 1">
+    <image href="img/hero.webp" x="130" y="60" width="2660" height="1390"/>
+      <a class="pl" href="check.html#val_28-7" aria-label="35 Periapical lesion"><rect x="1781" y="938" width="231" height="280" rx="10"/><rect class="tag" x="1586" y="1224" width="426" height="60" rx="10"/><text x="1799" y="1267">35 Periapical lesion</text></a>
+      <a class="c" href="check.html#val_28-5" aria-label="46 Caries"><rect x="980" y="968" width="215" height="255" rx="10"/><rect class="tag" x="980" y="902" width="206" height="60" rx="10"/><text x="1083" y="945">46 Caries</text></a>
+      <a class="c" href="check.html#val_28-6" aria-label="26 Caries"><rect x="1762" y="647" width="166" height="307" rx="10"/><rect class="tag" x="1722" y="581" width="206" height="60" rx="10"/><text x="1825" y="624">26 Caries</text></a>
+      <a class="c" href="check.html#val_28-8" aria-label="21 Caries"><rect x="1457" y="663" width="95" height="292" rx="10"/><rect class="tag" x="1457" y="597" width="206" height="60" rx="10"/><text x="1560" y="640">21 Caries</text></a>
+      <a class="c" href="check.html#val_28-9" aria-label="11 Caries"><rect x="1372" y="658" width="96" height="307" rx="10"/><rect class="tag" x="1372" y="592" width="206" height="60" rx="10"/><text x="1475" y="635">11 Caries</text></a>
+      <a class="dc" href="check.html#val_28-3" aria-label="35 Deep caries"><rect x="1798" y="957" width="191" height="238" rx="10"/><rect class="tag" x="1683" y="891" width="306" height="60" rx="10"/><text x="1836" y="934">35 Deep caries</text></a>
+      <a class="it" href="check.html#val_28-0" aria-label="38 Impacted tooth"><rect x="2082" y="913" width="185" height="195" rx="10"/><rect class="tag" x="1901" y="847" width="366" height="60" rx="10"/><text x="2084" y="890">38 Impacted tooth</text></a>
+      <a class="it" href="check.html#val_28-1" aria-label="48 Impacted tooth"><rect x="726" y="912" width="185" height="198" rx="10"/><rect class="tag" x="726" y="846" width="366" height="60" rx="10"/><text x="909" y="889">48 Impacted tooth</text></a>
+      <a class="it" href="check.html#val_28-2" aria-label="28 Impacted tooth"><rect x="1946" y="573" width="172" height="195" rx="10"/><rect class="tag" x="1752" y="507" width="366" height="60" rx="10"/><text x="1935" y="550">28 Impacted tooth</text></a>
+      <a class="it" href="check.html#val_28-4" aria-label="18 Impacted tooth"><rect x="830" y="590" width="162" height="187" rx="10"/><rect class="tag" x="830" y="524" width="366" height="60" rx="10"/><text x="1013" y="567">18 Impacted tooth</text></a>
+  </svg>
+  <div class="wrap">
+    <div class="words">
+      <h1>Read a dental <span class="whole">X-ray</span>, tooth by tooth.</h1>
+      <p>Possible decay, root infections and impacted teeth, each with the number of its tooth.</p>
     </div>
-  </section>
-
-  <section class="part" id="finds">
-    <div class="wrap">
-      <h2>What it looks for</h2>
-      <p class="under">Four things that show up on panoramic X-rays, from a first spot of decay to a wisdom tooth that never came through.</p>
-      <ul class="finds">
-      <li class="c">
-        <span class="picture"><img src="pins/val_14-25-c.jpg" width="420" height="420" alt="Close-up of tooth 25 on an X-ray" loading="lazy"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="38.0" y="16.7" width="24.1" height="66.7" rx="1.200"/></svg></span>
-        <h3><span class="swatch caries"></span>Caries</h3>
-        <p>Decay in a tooth. On an X-ray it shows up as a darker spot.</p>
-        <a href="check.html#val_14-1">See it on an X-ray</a>
-      </li>
-      <li class="dc">
-        <span class="picture"><img src="pins/val_28-35-dc.jpg" width="420" height="420" alt="Close-up of tooth 35 on an X-ray" loading="lazy"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="23.2" y="16.7" width="53.6" height="66.7" rx="1.200"/></svg></span>
-        <h3><span class="swatch deep"></span>Deep caries</h3>
-        <p>Decay that has reached deep into the tooth, close to the pulp.</p>
-        <a href="check.html#val_28-3">See it on an X-ray</a>
-      </li>
-      <li class="pl">
-        <span class="picture"><img src="pins/val_28-35-pl.jpg" width="420" height="420" alt="Close-up of tooth 35 on an X-ray" loading="lazy"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="23.4" y="16.7" width="53.3" height="66.7" rx="1.200"/></svg></span>
-        <h3><span class="swatch peri"></span>Periapical lesion</h3>
-        <p>A dark area around the tip of a root. It's usually a sign of infection.</p>
-        <a href="check.html#val_28-7">See it on an X-ray</a>
-      </li>
-      <li class="it">
-        <span class="picture"><img src="pins/val_28-38-it.jpg" width="420" height="420" alt="Close-up of tooth 38 on an X-ray" loading="lazy"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="20.6" y="19.0" width="58.8" height="62.1" rx="1.200"/></svg></span>
-        <h3><span class="swatch impacted"></span>Impacted tooth</h3>
-        <p>A tooth that hasn't grown into its place, often a wisdom tooth.</p>
-        <a href="check.html#val_28-0">See it on an X-ray</a>
-      </li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="part">
-    <div class="wrap how">
-      <div>
-        <h2>From <span class="whole">X-ray</span> to findings</h2>
-        <ol>
-          <li><h3>Add a panoramic <span class="whole">X-ray</span></h3><p>JPEG or PNG. The first time, your browser also downloads the models, about 65 MB.</p></li>
-          <li><h3>Wait a few seconds</h3><p>Every tooth is found and numbered, then checked for the four kinds of findings.</p></li>
-          <li><h3>Go through the findings</h3><p>Zoom in, switch kinds on and off, and download the picture or the list.</p></li>
-        </ol>
-        <a href="how-it-works.html">How it works in detail</a>
-      </div>
-      <img src="img/tool.webp" width="1490" height="889" alt="Thirty Two with an open X-ray and the list of findings next to it" loading="lazy">
-    </div>
-  </section>
-
-  <section class="part learning">
-    <div class="wrap">
-      <h2>Made for learning</h2>
-      <ul class="people">
-        <li><h3>Students</h3><p>Read the X-ray yourself first. Then compare, and look again where you and the marks disagree.</p></li>
-        <li><h3>Teachers</h3><p>Open an example in class and talk about what it got right, what it missed and why.</p></li>
-        <li><h3>Researchers</h3><p>Compare your own method with it. The code, the models and all test results are open.</p></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="part" id="questions">
-    <div class="wrap">
-      <h2>Good to know before you start</h2>
-      <div class="answers">
-        <div><h3>Can it replace a dentist?</h3><p>No. It misses some findings and marks some healthy spots. Please don't use it to diagnose or treat anyone.</p></div>
-        <div><h3>How accurate is it?</h3><p>On the 50 official validation X-rays of the DENTEX challenge it scores 48.1 AP, and a standard detector scores 38.0. The <a href="accuracy.html">accuracy page</a> explains what that means.</p></div>
-        <div><h3>Which <span class="whole">X-ray</span>s can I use?</h3><p>Panoramic ones, the wide kind that shows all teeth at once. If a picture doesn't look like one, Thirty Two tells you.</p></div>
-        <div><h3>Why does the first <span class="whole">X-ray</span> take longer?</h3><p>Your browser has to download the models once. After that it takes a few seconds on a laptop, and longer on a phone.</p></div>
-        <div><h3>What do the tooth numbers mean?</h3><p>The first digit is the quarter of the mouth. The second counts from the front tooth to the wisdom tooth. There's a <a href="about.html">chart</a>.</p></div>
-        <div><h3>Can a dental practice use it?</h3><p>No. The X-rays it learned from may only be used for non-commercial purposes, and it was never tested in a clinic.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="promise">
-    <div class="wrap">
-      <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M36 6l24 9v18c0 16-10 27-24 33C22 60 12 49 12 33V15z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M25 36l8 8 15-16" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div>
-        <h2>Your <span class="whole">X-ray</span> stays with you</h2>
-        <p>The models run inside your browser. There's no upload, no account, and nothing to delete afterwards.</p>
-      </div>
-      <a class="button" href="check.html">Check an X-ray</a>
-    </div>
-  </section>
+    <button type="button" class="ask" id="choose"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m-4.500 4.500L12 4l4.500 4.500M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Choose a panoramic X-ray<em>, or drop it here</em></span><i><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.500 5l5 5-5 5"/></svg></i></button>
+    <input type="file" id="file" accept="image/jpeg,image/png" aria-label="X-ray" hidden>
+    <p class="problem" id="problem" role="alert" hidden></p>
+    <nav class="ways" aria-label="Examples"><a href="check.html#val_28">Example 1<i><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.500 5l5 5-5 5"/></svg></i></a><a href="check.html#val_14">Example 2<i><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.500 5l5 5-5 5"/></svg></i></a><a href="examples.html">All examples<i><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.500 5l5 5-5 5"/></svg></i></a></nav>
+  </div>
 </main>
 
 <footer class="foot">
   <div class="wrap">
-    <div class="columns">
-      <div>
-        <a class="brand" href="./"><svg aria-hidden="true" viewBox="0 0 34 38"><path d="M17 5.200C14 5.200 12.500 2 8.600 2 4 2 1 5.800 1 11.300c0 4.600 1.900 7.300 2.900 11.400C5 27.200 5 36 9.200 36c3.700 0 3.300-10.600 7.800-10.600S21.100 36 24.800 36c4.200 0 4.200-8.800 5.300-13.300 1-4.100 2.900-6.800 2.900-11.400C33 5.800 30 2 25.400 2 21.500 2 20 5.200 17 5.200z" fill="#fff"/><text x="17" y="19.500" text-anchor="middle" font-family="Poppins,Arial,sans-serif" font-weight="600" font-size="12.500" fill="#0b2b4b">32</text></svg>Thirty Two</a>
-        <p class="about">Marks possible findings on panoramic dental X-rays, tooth by tooth. For research and teaching. It isn't a medical device.</p>
-      </div>
-      <nav aria-label="Pages">
-        <h2>Thirty Two</h2>
-        <ul><li><a href="check.html">Check an X-ray</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="accuracy.html">Accuracy</a></li><li><a href="about.html">Tooth numbers</a></li></ul>
-      </nav>
-      <nav aria-label="Legal">
-        <h2>Good to know</h2>
-        <ul><li><a href="legal.html#privacy">Privacy</a></li><li><a href="legal.html#terms">Terms of use</a></li><li><a href="legal.html#credits">Credits</a></li><li><a href="https://github.com/Sameer6556/ThirtyTwo" rel="noreferrer">Source code</a></li></ul>
-      </nav>
-    </div>
-    <p class="last">© 2026 Thirty Two</p>
+    <a class="brand" href="./"><svg aria-hidden="true" viewBox="0 0 34 38"><path d="M17 5.200C14 5.200 12.500 2 8.600 2 4 2 1 5.800 1 11.300c0 4.600 1.900 7.300 2.900 11.400C5 27.200 5 36 9.200 36c3.700 0 3.300-10.600 7.800-10.600S21.100 36 24.800 36c4.200 0 4.200-8.800 5.300-13.300 1-4.100 2.900-6.800 2.900-11.400C33 5.800 30 2 25.400 2 21.500 2 20 5.200 17 5.200z"/><text x="17" y="19.500" text-anchor="middle">32</text></svg>Thirty Two</a>
+    <nav aria-label="All pages"><a href="check.html">Check an X-ray</a><a href="examples.html">Examples</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="credits.html">Credits</a><a href="https://github.com/Sameer6556/ThirtyTwo">Source code</a></nav>
+    <p>For research and teaching. It isn't a medical device.</p>
+    <p>© 2026 Thirty Two</p>
   </div>
 </footer>
 </body>

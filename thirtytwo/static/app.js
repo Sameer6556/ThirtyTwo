@@ -55,6 +55,7 @@ async function openSample(sample, finding) {
   if (S.name === name && current() && !$('results').hidden) {      // already open: only move to the finding
     window.scrollTo(0, 0);
     select(finding);
+    if (location.hash.startsWith('#val_')) history.back();          // the link to it was one step more
     return;
   }
   S.busy = true;
@@ -100,6 +101,7 @@ function pin(p) {
 }
 
 async function board() {
+  if (!$('board')) return;                          // the website has a page for them
   try {
     const pins = await (await fetch('pins/pins.json')).json();
     $('board').append(...pins.map(pin));
@@ -381,7 +383,7 @@ function filters() {
 }
 
 function label(c, text, x, y, colour, size) {
-  c.font = `600 ${size}px "Open Sans", "Segoe UI", Roboto, Arial, sans-serif`;
+  c.font = `600 ${size}px Figtree, "Segoe UI", Roboto, Arial, sans-serif`;
   const w = c.measureText(text).width + size * 0.6;
   const h = size * 1.45;
   const ty = y - h >= 0 ? y - h : y;
@@ -402,7 +404,7 @@ function paint(c, to, opts) {
       const [x, y, w, h] = to(t.box);
       c.strokeStyle = 'rgba(250, 250, 249, 0.35)';
       c.strokeRect(x, y, w, h);
-      c.font = `500 ${opts.small}px "Open Sans", "Segoe UI", Roboto, Arial, sans-serif`;
+      c.font = `500 ${opts.small}px Figtree, "Segoe UI", Roboto, Arial, sans-serif`;
       c.fillStyle = 'rgba(250, 250, 249, 0.7)';
       c.textBaseline = 'top';
       c.fillText(String(t.fdi), x + 3, y + 2);
@@ -594,7 +596,11 @@ window.addEventListener('drop', (e) => {
 });
 $('back').addEventListener('click', () => { if (location.hash) history.back(); else reset(); });
 window.addEventListener('popstate', () => { if (!location.hash) reset(); });
-const asked = location.hash.match(/^#(val_\d+)(?:-(\d+))?$/);                 // a link to an example, or to one of its findings
+history.scrollRestoration = 'manual';                 // every step starts at the top
+const linked = () => location.hash.match(/^#(val_\d+)(?:-(\d+))?$/);           // a link to an example, or to one of its findings
+const follow = (link) => openSample(link[1], link[2] === undefined ? null : Number(link[2]));
+const asked = linked();
+window.addEventListener('hashchange', () => { if (linked()) follow(linked()); });       // such a link on this page
 if (location.hash && !asked) history.replaceState(null, '', location.pathname);         // a reload starts at the beginning
 document.querySelectorAll('input[name="mode"]').forEach((i) => i.addEventListener('change', () => {
   if (!i.checked || S.busy) return;
@@ -617,5 +623,5 @@ $('reset').addEventListener('click', () => {
 });
 
 toggles();
-health().then(() => { if (asked) openSample(asked[1], asked[2] === undefined ? null : Number(asked[2])); });
+health().then(() => { if (asked) follow(asked); });
 board();
